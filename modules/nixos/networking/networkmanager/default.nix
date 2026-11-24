@@ -24,9 +24,9 @@ in
   };
 
   config = mkIf (cfg.enable && !cfg.disableModule) {
-    networking.networkmanager = mkDefault {
+    networking.networkmanager = {
       # TODO: Maybe don't default enable wifi powersave for desktop machines
-      wifi.powersave = true;
+      wifi.powersave = mkDefault true;
       plugins = [
         pkgs.networkmanager-iodine
         pkgs.networkmanager-l2tp

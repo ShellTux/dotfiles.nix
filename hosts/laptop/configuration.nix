@@ -22,6 +22,7 @@
       extraGroups = [
         "docker"
         "libvirtd"
+        "networkmanager"
         "lp"
         "wheel"
       ];

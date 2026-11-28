@@ -34,6 +34,7 @@
       pkgs.curl
       pkgs.fastfetch
       pkgs.htop
+      pkgs.jq
       pkgs.lolcat
       pkgs.net-tools
       pkgs.tldr

@@ -58,6 +58,7 @@ _: {
 
           language = "system";
           pass_filenames = false;
+          stages = [ "pre-push" ];
         };
 
       };

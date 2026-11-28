@@ -63,17 +63,17 @@ run   = "git"
 group = "git"
 
 [[plugin.prepend_previewers]]
+url  = "*.cb{z,r}"
+run  = "preview-cbz"
+
+[[plugin.prepend_preloaders]]
+url  = "*.cb{z,r}"
+run  = "preview-cbz"
+
+[[plugin.prepend_previewers]]
 mime = "application/{,g}zip"
 run  = "lsar"
 
 [[plugin.prepend_previewers]]
 mime = "application/{tar,bzip*,7z*,xz,rar}"
 run  = "lsar"
-
-[[plugin.prepend_previewers]]
-url = '*.cb{z,r}'
-run = 'preview-cbz'
-
-[[plugin.prepend_preloaders]]
-url = '*.cb{z,r}'
-run = 'preview-cbz'

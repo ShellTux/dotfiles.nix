@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, inputs, ... }:
 let
   inherit (builtins)
     baseNameOf
@@ -42,6 +42,10 @@ let
           path
           (wlib.wrapperModules.${name} or wlib.modules.default)
         ];
+
+        config._module.args = {
+          inherit inputs;
+        };
 
         options.flavour = mkOption {
           inherit (flavour) type default;

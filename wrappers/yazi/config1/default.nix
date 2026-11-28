@@ -1,12 +1,15 @@
 {
   lib,
   config,
+  inputs,
   pkgs,
   ...
 }:
 let
   inherit (builtins) readFile fromTOML;
   inherit (lib) mkIf pipe;
+
+  nurPkgs = pkgs.extend inputs.nur.overlays.default;
 
   toml2nix =
     path:
@@ -41,6 +44,9 @@ mkIf (config.flavour == "config1") {
       smart-paste
       sshfs
       ;
+
+    # NUR plugins are not in nixpkgs, so extend the wrapper's own pkgs here.
+    inherit (nurPkgs.nur.repos.adam0.yaziPlugins) preview-cbz;
   };
 
   runtimePkgs = [
@@ -48,6 +54,7 @@ mkIf (config.flavour == "config1") {
     pkgs.imv
     pkgs.mpv
     pkgs.unar
+    pkgs.unrar-free
     pkgs.unzip
     pkgs.zathura
   ];

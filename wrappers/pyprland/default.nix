@@ -5,7 +5,7 @@
   ...
 }:
 let
-  inherit (builtins) readFile;
+  inherit (builtins) toString;
   inherit (lib) mkOption pipe;
   inherit (lib.types) attrs;
 
@@ -50,7 +50,7 @@ in
     constructFiles."pypr.toml" = {
       content = pipe config.settings [
         (toTOML "pypr.toml")
-        readFile
+        toString
       ];
       relPath = ".config/pypr.toml";
     };

@@ -39,7 +39,6 @@ _: {
           pkgs.git-crypt
           pkgs.gitleaks
           pkgs.git-secrets
-          pkgs.guestfs-tools
           pkgs.just
           pkgs.nix-index
           pkgs.nix-inspect

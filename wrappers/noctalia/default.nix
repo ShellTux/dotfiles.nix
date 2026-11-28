@@ -5,8 +5,8 @@
   ...
 }:
 let
-  inherit (builtins) readFile;
-  inherit (lib) mkOption pipe;
+  inherit (builtins) toString;
+  inherit (lib) pipe mkOption;
   inherit (lib.types) attrs path;
 
   toTOML = path: (pkgs.formats.toml { }).generate path;
@@ -42,7 +42,7 @@ in
     constructFiles."settings.toml" = {
       content = pipe config.settings [
         (toTOML "settings.toml")
-        readFile
+        toString
       ];
       relPath = ".config/noctalia/settings.toml";
     };

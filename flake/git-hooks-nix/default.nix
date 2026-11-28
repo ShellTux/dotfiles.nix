@@ -42,19 +42,19 @@ _: {
           pass_filenames = false;
         };
 
-        flake-check-after-lock-update = {
+        flake-check = {
           enable = true;
 
-          entry = getExe' (pkgs.writeShellScriptBin "flake-build-validation" ''
+          name = "flake check";
+          description = "Run nix flake check when staged Nix files change";
+
+          files = "\\.nix$";
+
+          entry = getExe' (pkgs.writeShellScriptBin "flake-check" ''
             set -euo pipefail
 
-            exit 0
-
-            if git diff --cached --name-only | grep --quiet --line-regexp flake.lock
-            then
-              nix flake check
-            fi
-          '') "flake-build-validation";
+            nix flake check --all-systems --no-build
+          '') "flake-check";
 
           language = "system";
           pass_filenames = false;

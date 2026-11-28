@@ -201,12 +201,12 @@ in
             load_owasp_crs
 
             directives `
-              SecAction "id:1000003,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=911100"
-              SecAction "id:1000004,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=911101"
-              SecAction "id:1000005,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=941100"
-              SecAction "id:1000006,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=941130"
-              SecAction "id:1000007,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=920420"
-              SecAction "id:1000008,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=932235"
+              SecAction "id:2000001,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=911100"
+              SecAction "id:2000002,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=911101"
+              SecAction "id:2000003,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=941100"
+              SecAction "id:2000004,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=941130"
+              SecAction "id:2000005,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=920420"
+              SecAction "id:2000006,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=932235"
 
               Include @coraza.conf-recommended
               Include @crs-setup.conf.example

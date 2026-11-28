@@ -52,8 +52,8 @@ in
             load_owasp_crs
 
             directives `
-              SecRule REQUEST_URI "@beginsWith /api/" "id:1000001,phase:1,pass,log,ctl:ruleRemoveById=911100"
-              SecRule REQUEST_URI "@beginsWith /api/" "id:1000002,phase:1,pass,log,ctl:ruleRemoveById=911101"
+              SecRule REQUEST_URI "@beginsWith /api/" "id:4000001,phase:1,pass,log,ctl:ruleRemoveById=911100"
+              SecRule REQUEST_URI "@beginsWith /api/" "id:4000002,phase:1,pass,log,ctl:ruleRemoveById=911101"
 
               Include @coraza.conf-recommended
               Include @crs-setup.conf.example

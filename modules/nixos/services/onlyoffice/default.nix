@@ -5,15 +5,15 @@
   ...
 }:
 let
+  inherit (builtins) elem;
   inherit (lib)
-    mkOption
-    mkIf
     mkDefault
-    optional
+    mkIf
+    mkOption
     removeSuffix
     ;
   inherit (lib.types) bool;
-  inherit (lib'.flake.caddy) mkProxyOption;
+  inherit (lib'.flake.networking) mkSiteOptions;
 
   sops = {
     owner = "onlyoffice";
@@ -34,39 +34,10 @@ in
       default = false;
     };
 
-    proxy = mkProxyOption {
-      inherit (config.networking) naming;
-      name = "onlyoffice";
-      upstream.port = cfg.port;
-      coraza.initialConfig = ''
-        SecAction "id:1000009,\
-            phase:1,\
-            log,\
-            pass,\
-            ctl:ruleEngine=DetectionOnly,\
-            ctl:ruleRemoveById=941100"
-
-        SecAction "id:1000010,\
-            phase:1,\
-            log,\
-            pass,\
-            ctl:ruleEngine=DetectionOnly,\
-            ctl:ruleRemoveById=941130"
-
-        SecAction "id:1000011,\
-            phase:1,\
-            log,\
-            pass,\
-            ctl:ruleEngine=DetectionOnly,\
-            ctl:ruleRemoveById=920420"
-
-        SecAction "id:1000012,\
-            phase:1,\
-            log,\
-            pass,\
-            ctl:ruleEngine=DetectionOnly,\
-            ctl:ruleRemoveById=932235"
-      '';
+    site = mkSiteOptions {
+      subdomain = "onlyoffice";
+      inherit (config.networking) fqdnOrHostName localFqdn;
+      description = "ONLYOFFICE is an open-source office suite for viewing, editing, and collaborating on documents, spreadsheets, presentations, forms, and PDFs — on the web, desktop, and mobile.";
     };
   };
 
@@ -76,7 +47,47 @@ in
       securityNonceFile = mkDefault config.sops.secrets."services/onlyoffice/securityNonceFile".path;
     };
 
-    services.caddy.proxies = optional cfg.proxy.enable cfg.proxy;
+    services = {
+      caddy = mkIf (cfg.site.reverse-proxy == "caddy") {
+        snippets.coraza-onlyoffice = mkDefault ''
+          coraza_waf {
+            load_owasp_crs
+
+            directives `
+              SecAction "id:3000001,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=941100"
+              SecAction "id:3000002,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=941130"
+              SecAction "id:3000003,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=920420"
+              SecAction "id:3000004,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=932235"
+
+              Include @coraza.conf-recommended
+              Include @crs-setup.conf.example
+              Include @owasp_crs/*.conf
+
+              SecRuleEngine On
+            `
+          }
+        '';
+
+        virtualHosts = mkIf (cfg.site.reverse-proxy == "caddy") {
+          "${cfg.site.fqdn}" = mkIf (elem "public" cfg.site.exposure) {
+            extraConfig = ''
+              import tls-public
+              import encoding
+              import coraza-onlyoffice
+              import reverse-proxy 127.0.0.1:${toString cfg.port}
+            '';
+          };
+
+          "${cfg.site.localFqdn}" = mkIf (elem "local" cfg.site.exposure) {
+            extraConfig = ''
+              import tls-local
+              import encoding
+              import reverse-proxy 127.0.0.1:${toString cfg.port}
+            '';
+          };
+        };
+      };
+    };
 
     programs.rust-motd.settings.service_status.OnlyOffice =
       removeSuffix ".service" config.systemd.services.onlyoffice.name;

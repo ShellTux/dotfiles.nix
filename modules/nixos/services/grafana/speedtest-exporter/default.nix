@@ -17,6 +17,111 @@ let
 
   systemd-script = getExe (pkgs.callPackage ./script { });
 
+  # Speed thresholds in Mbit/s
+  download-gradient = {
+    orange = 100;
+    yellow = 300;
+    green = 500;
+  };
+
+  upload-gradient = {
+    orange = 50;
+    yellow = 150;
+    green = 300;
+  };
+
+  # Ping thresholds in ms
+  ping-bands = {
+    yellow = 20;
+    red = 50;
+  };
+
+  # Last run age thresholds in seconds
+  stale-bands = {
+    yellow = 3600;
+    red = 7200;
+  };
+
+  history-colors = {
+    download = "orange";
+    upload = "blue";
+  };
+
+  mkSpeedThresholds = gradient: {
+    mode = "absolute";
+    steps = [
+      {
+        color = "red";
+      }
+      {
+        color = "orange";
+        value = gradient.orange;
+      }
+      {
+        color = "yellow";
+        value = gradient.yellow;
+      }
+      {
+        color = "green";
+        value = gradient.green;
+      }
+    ];
+  };
+
+  download-thresholds = mkSpeedThresholds download-gradient;
+  upload-thresholds = mkSpeedThresholds upload-gradient;
+
+  speed-reference-thresholds = {
+    mode = "absolute";
+    steps = [
+      {
+        color = "green";
+      }
+      {
+        color = "green";
+        value = upload-gradient.green;
+      }
+      {
+        color = "green";
+        value = download-gradient.green;
+      }
+    ];
+  };
+
+  ping-thresholds = {
+    mode = "absolute";
+    steps = [
+      {
+        color = "green";
+      }
+      {
+        color = "yellow";
+        value = ping-bands.yellow;
+      }
+      {
+        color = "red";
+        value = ping-bands.red;
+      }
+    ];
+  };
+
+  stale-thresholds = {
+    mode = "absolute";
+    steps = [
+      {
+        color = "green";
+      }
+      {
+        color = "yellow";
+        value = stale-bands.yellow;
+      }
+      {
+        color = "red";
+        value = stale-bands.red;
+      }
+    ];
+  };
+
   speedtest-dashboard =
     pipe
       {
@@ -85,6 +190,7 @@ let
             fieldConfig = {
               defaults = {
                 color.mode = "thresholds";
+                thresholds = download-thresholds;
                 unit = "Mbits";
               };
               overrides = [ ];
@@ -129,6 +235,7 @@ let
             fieldConfig = {
               defaults = {
                 color.mode = "thresholds";
+                thresholds = upload-thresholds;
                 unit = "Mbits";
               };
               overrides = [ ];
@@ -170,6 +277,7 @@ let
             fieldConfig = {
               defaults = {
                 color.mode = "thresholds";
+                thresholds = ping-thresholds;
                 unit = "ms";
               };
               overrides = [ ];
@@ -209,7 +317,11 @@ let
               uid = "\${ds_prometheus}";
             };
             fieldConfig = {
-              defaults.unit = "s";
+              defaults = {
+                color.mode = "thresholds";
+                thresholds = stale-thresholds;
+                unit = "s";
+              };
               overrides = [ ];
             };
             gridPos = {
@@ -220,7 +332,7 @@ let
             };
             id = 4;
             options = {
-              colorMode = "none";
+              colorMode = "value";
               graphMode = "none";
               reduceOptions = {
                 calcs = [ "lastNotNull" ];
@@ -249,9 +361,42 @@ let
             fieldConfig = {
               defaults = {
                 color.mode = "palette-classic";
+                custom.thresholdsStyle.mode = "dashed";
+                thresholds = speed-reference-thresholds;
                 unit = "Mbits";
               };
-              overrides = [ ];
+              overrides = [
+                {
+                  matcher = {
+                    id = "byRegexp";
+                    options = "^Download$";
+                  };
+                  properties = [
+                    {
+                      id = "color";
+                      value = {
+                        fixedColor = history-colors.download;
+                        mode = "fixed";
+                      };
+                    }
+                  ];
+                }
+                {
+                  matcher = {
+                    id = "byRegexp";
+                    options = "^Upload$";
+                  };
+                  properties = [
+                    {
+                      id = "color";
+                      value = {
+                        fixedColor = history-colors.upload;
+                        mode = "fixed";
+                      };
+                    }
+                  ];
+                }
+              ];
             };
             gridPos = {
               h = 10;
@@ -303,10 +448,48 @@ let
             };
             fieldConfig = {
               defaults = {
-                color.mode = "palette-classic";
+                color.mode = "thresholds";
+                custom = {
+                  axisMin = 0;
+                  axisMax = 100;
+                };
+                thresholds = ping-thresholds;
                 unit = "ms";
               };
-              overrides = [ ];
+              overrides = [
+                {
+                  matcher = {
+                    id = "byRegexp";
+                    options = "^Ping \\(raw\\)$";
+                  };
+                  properties = [
+                    {
+                      id = "custom.hideFrom";
+                      value = {
+                        legend = true;
+                        tooltip = false;
+                        viz = false;
+                      };
+                    }
+                  ];
+                }
+                {
+                  matcher = {
+                    id = "byRegexp";
+                    options = "^Ping$";
+                  };
+                  properties = [
+                    {
+                      id = "custom.hideFrom";
+                      value = {
+                        legend = false;
+                        tooltip = true;
+                        viz = true;
+                      };
+                    }
+                  ];
+                }
+              ];
             };
             gridPos = {
               h = 8;
@@ -331,9 +514,16 @@ let
               {
                 editorMode = "code";
                 expr = "speedtest_ping_milliseconds";
-                legendFormat = "Ping";
+                legendFormat = "Ping (raw)";
                 range = true;
                 refId = "A";
+              }
+              {
+                editorMode = "code";
+                expr = "speedtest_ping_milliseconds <= 100";
+                legendFormat = "Ping";
+                range = true;
+                refId = "B";
               }
             ];
             title = "Ping History";
@@ -359,6 +549,22 @@ let
             options = {
               showHeader = true;
             };
+            transformations = [
+              {
+                id = "organize";
+                options = {
+                  excludeByName = {
+                    Time = true;
+                    Value = true;
+                  };
+                  indexByName = { };
+                  renameByName = {
+                    name = "Server";
+                    sponsor = "Sponsor";
+                  };
+                };
+              }
+            ];
             targets = [
               {
                 editorMode = "code";
@@ -404,7 +610,7 @@ in
 
     systemd = {
       services.speedtest-exporter = {
-        description = "Run periodic speed tests and export metrics";
+        description = "Run a speed test and export metrics";
 
         after = [
           "network-online.target"
@@ -412,19 +618,23 @@ in
         ];
 
         wants = [ "network-online.target" ];
-        wantedBy = [ "multi-user.target" ];
 
-        environment = {
-          METRICS_DIR = cfg.speedtest-exporter.metricsDir;
-          INITIAL_DELAY_SECONDS = toString cfg.speedtest-exporter.initialDelaySeconds;
-          INTERVAL_SECONDS = toString cfg.speedtest-exporter.intervalSeconds;
-        };
+        environment.METRICS_DIR = cfg.speedtest-exporter.metricsDir;
 
         serviceConfig = {
-          Type = "simple";
+          Type = "oneshot";
           ExecStart = systemd-script;
-          Restart = "always";
-          RestartSec = "60s";
+        };
+      };
+
+      timers.speedtest-exporter = {
+        description = "Run periodic speed tests";
+        wantedBy = [ "timers.target" ];
+
+        timerConfig = {
+          OnBootSec = "${toString cfg.speedtest-exporter.initialDelaySeconds}s";
+          OnUnitActiveSec = "${toString cfg.speedtest-exporter.intervalSeconds}s";
+          Persistent = true;
         };
       };
 

@@ -41,41 +41,14 @@ run_speedtest() {
     echo "# HELP speedtest_last_run_timestamp Unix timestamp of last successful speedtest"
     echo "# TYPE speedtest_last_run_timestamp gauge"
     echo "speedtest_last_run_timestamp $(date +%s)"
-  } > /var/lib/prometheus-node-exporter-text-files/speedtest.prom.tmp
+  } > "$METRICS_DIR"/speedtest.prom.tmp
 
   # Atomic move
-  mv /var/lib/prometheus-node-exporter-text-files/speedtest.prom.tmp \
-     /var/lib/prometheus-node-exporter-text-files/speedtest.prom
+  mv "$METRICS_DIR"/speedtest.prom.tmp \
+     "$METRICS_DIR"/speedtest.prom
 
   echo "Speed test completed successfully"
   return 0
 }
 
-# Initialize with empty metrics
-{
-  echo "# HELP speedtest_download_bits_per_second Download speed in bits per second"
-  echo "# TYPE speedtest_download_bits_per_second gauge"
-  echo "speedtest_download_bits_per_second 0"
-
-  echo "# HELP speedtest_upload_bits_per_second Upload speed in bits per second"
-  echo "# TYPE speedtest_upload_bits_per_second gauge"
-  echo "speedtest_upload_bits_per_second 0"
-
-  echo "# HELP speedtest_ping_milliseconds Ping latency in milliseconds"
-  echo "# TYPE speedtest_ping_milliseconds gauge"
-  echo "speedtest_ping_milliseconds 0"
-
-  echo "# HELP speedtest_last_run_timestamp Unix timestamp of last successful speedtest"
-  echo "# TYPE speedtest_last_run_timestamp gauge"
-  echo "speedtest_last_run_timestamp 0"
-} > "$METRICS_DIR"/speedtest.prom
-
-# Run initial test after a short delay
-sleep "$INITIAL_DELAY_SECONDS"
 run_speedtest
-
-while true
-do
-  sleep "$INTERVAL_SECONDS"
-  run_speedtest
-done

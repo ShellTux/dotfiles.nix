@@ -14,6 +14,7 @@
     ./desktopManager
     ./displayManager
     ./dnsmasq
+    ./duckdns
     ./echoip
     ./fail2ban
     ./flatpak

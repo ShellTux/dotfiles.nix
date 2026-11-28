@@ -16,6 +16,7 @@
     ./lualine
     ./luasnip
     ./multicursors
+    ./neo-tree
     ./noice
     ./notify
     ./nvim-snippets
@@ -49,6 +50,7 @@
     lualine.enable = true;
     luasnip.enable = true;
     markdown-preview.enable = true;
+    neo-tree.enable = true;
     noice.enable = true;
     notify.enable = true;
     nvim-autopairs.enable = true;

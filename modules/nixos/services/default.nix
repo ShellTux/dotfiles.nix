@@ -23,6 +23,7 @@
     ./geoipupdate
     ./glance
     ./grafana
+    ./grocy
     ./guix
     ./homepage-dashboard
     ./immich

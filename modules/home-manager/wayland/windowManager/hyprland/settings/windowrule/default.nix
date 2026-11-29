@@ -105,6 +105,13 @@ in
           }
           { idle_inhibit = "focus"; }
           { idle_inhibit = "fullscreen"; }
+          {
+            match = {
+              title = "^(Ecrã no ecrã)$";
+              float = true;
+            };
+            opaque = true;
+          }
         ];
 
         "org.jellyfin.JellyfinDesktop" = [

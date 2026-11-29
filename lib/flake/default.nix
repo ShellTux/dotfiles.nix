@@ -1,7 +1,22 @@
 args@{ lib, ... }:
 let
   inherit (builtins) listToAttrs;
-  inherit (lib) pipe;
+  inherit (lib)
+    isAttrs
+    isDerivation
+    mapAttrs
+    mkDefault
+    pipe
+    ;
+
+  mkDefaultRecursive =
+    value:
+    if isDerivation value then
+      value
+    else if isAttrs value then
+      mapAttrs (_: mkDefaultRecursive) value
+    else
+      mkDefault value;
 in
 pipe
   [
@@ -28,3 +43,6 @@ pipe
     }))
     listToAttrs
   ]
+// {
+  inherit mkDefaultRecursive;
+}

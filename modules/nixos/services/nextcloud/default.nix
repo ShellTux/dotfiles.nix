@@ -207,6 +207,7 @@ in
               SecAction "id:2000004,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=941130"
               SecAction "id:2000005,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=920420"
               SecAction "id:2000006,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=932235"
+              SecAction "id:2000007,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=921150"
 
               Include @coraza.conf-recommended
               Include @crs-setup.conf.example

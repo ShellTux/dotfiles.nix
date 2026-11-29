@@ -228,6 +228,7 @@ in
           enable = mkDefault false;
           url = cfg.site.href;
 
+          refreshInterval = 60;
           type = "jdownloader";
           username = "{{HOMEPAGE_VAR_JDOWNLOADER_USERNAME}}";
           password = "{{HOMEPAGE_VAR_JDOWNLOADER_PASSWORD}}";

@@ -182,7 +182,7 @@ in
         findtime = 43200;
       };
 
-      nginx = mkIf (cfg.webserver == "caddy") {
+      nginx = mkIf (cfg.site.reverse-proxy != "nginx") {
         enable = mkForce false;
         recommendedGzipSettings = true;
         recommendedOptimisation = true;
@@ -193,7 +193,7 @@ in
         defaultListenAddresses = mkForce [ "127.0.0.1" ];
       };
 
-      caddy = mkIf (cfg.webserver == "caddy") {
+      caddy = mkIf (cfg.site.reverse-proxy == "caddy") {
         enable = mkDefault true;
 
         snippets.coraza-nextcloud = mkDefault ''

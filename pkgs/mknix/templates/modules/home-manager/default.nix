@@ -1,7 +1,12 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  lib',
+  ...
+}:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib) mkIf mkOption types;
+  inherit (lib'.flake) mkDefaultRecursive;
 
   cfg = config.MODULE_NAME;
 in
@@ -9,12 +14,12 @@ in
   options.MODULE_NAME = {
     disableModule = mkOption {
       description = "Whether to disable this module configuration";
-      type = bool;
+      type = types.bool;
       default = false;
     };
   };
 
   config = mkIf (cfg.enable && !cfg.disableModule) {
-    MODULE_NAME = mkDefault { };
+    MODULE_NAME = mkDefaultRecursive { };
   };
 }

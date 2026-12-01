@@ -27,6 +27,8 @@ in
         allow_transcode_to_h265 = false;
         always_transcode = false;
         audio_output = "hdmi";
+        auto_download_enable = true;
+        auto_download_next_up_limit = 3;
         auto_play = true;
         fullscreen = true;
         player_name = "mpv-shim";

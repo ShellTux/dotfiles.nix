@@ -60,7 +60,8 @@
 
   boot.loader = {
     efi.canTouchEfiVariables = true;
-    systemd-boot.enable = true;
+    grub.enable = true;
+    systemd-boot.enable = false;
   };
 
   system.stateVersion = "25.05";

@@ -34,6 +34,7 @@ in
 {
   imports = [
     ./speedtest-exporter
+    ./wireguard
   ];
 
   options.services.grafana = {

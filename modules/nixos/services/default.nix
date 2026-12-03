@@ -3,6 +3,7 @@
   imports = [
     ./aide
     ./authelia
+    ./bookstack
     ./caddy
     ./calibre-web
     ./changedetection-io

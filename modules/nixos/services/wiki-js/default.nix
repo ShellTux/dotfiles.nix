@@ -5,14 +5,15 @@
   ...
 }:
 let
+  inherit (builtins) elem;
   inherit (lib)
-    mkOption
     mkIf
-    mkDefault
+    mkOption
     removeSuffix
+    types
     ;
-  inherit (lib.types) bool port str;
-  inherit (lib'.flake.caddy) genVirtualHosts;
+  inherit (lib'.flake) mkDefaultRecursive;
+  inherit (lib'.flake.networking) mkSiteOptions;
 
   cfg = config.services.wiki-js;
 
@@ -22,40 +23,26 @@ in
   options.services.wiki-js = {
     disableModule = mkOption {
       description = "Whether to disable this module configuration";
-      type = bool;
+      type = types.bool;
       default = false;
     };
 
-    subdomain = mkOption {
-      description = "subdomain";
-      type = str;
-      default = "wikijs";
-    };
-
-    reverse-proxy.port = {
-      external = mkOption {
-        description = "Reverse Proxy external port";
-        type = port;
-        default = 9914;
-      };
-
-      internal = mkOption {
-        description = "Reverse Proxy internal port";
-        type = port;
-        default = cfg.settings.port;
-      };
+    site = mkSiteOptions {
+      subdomain = "wikijs";
+      inherit (config.networking) fqdnOrHostName localFqdn;
+      description = "Wiki.js documentation platform.";
     };
   };
 
   config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.wiki-js = {
+    services.wiki-js = mkDefaultRecursive {
       settings = {
-        bindIP = mkDefault "127.0.0.1";
+        bindIP = "127.0.0.1";
         port = 45226;
         db = {
+          db = "wiki-js";
           host = "/run/postgresql";
           type = "postgres";
-          db = "wiki-js";
           user = "wiki-js";
         };
       };
@@ -73,8 +60,23 @@ in
         ];
       };
 
-      caddy.virtualHosts = genVirtualHosts {
-        inherit (cfg) subdomain reverse-proxy;
+      caddy.virtualHosts = mkIf (cfg.site.reverse-proxy == "caddy") {
+        "${cfg.site.fqdn}" = mkIf (elem "public" cfg.site.exposure) {
+          extraConfig = ''
+            import tls-public
+            import encoding
+            import coraza
+            import reverse-proxy 127.0.0.1:${toString cfg.settings.port}
+          '';
+        };
+
+        "${cfg.site.localFqdn}" = mkIf (elem "local" cfg.site.exposure) {
+          extraConfig = ''
+            import tls-local
+            import encoding
+            import reverse-proxy 127.0.0.1:${toString cfg.settings.port}
+          '';
+        };
       };
     };
 

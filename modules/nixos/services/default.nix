@@ -32,8 +32,10 @@
     ./jellyfin
     ./kavita
     ./locate
+    ./mdbook
     ./mealie
     ./minecraft-server
+    ./mkdocs
     ./nextcloud
     ./nginx
     ./node-red

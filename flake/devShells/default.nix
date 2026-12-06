@@ -40,6 +40,8 @@ _: {
           pkgs.gitleaks
           pkgs.git-secrets
           pkgs.just
+          pkgs.mdbook
+          pkgs.mkdocs
           pkgs.nix-index
           pkgs.nix-inspect
           pkgs.nixos-rebuild

@@ -57,19 +57,19 @@ in
             domain = mkOption {
               internal = true;
               type = types.str;
-              default = "${subdomain}.${fqdnOrHostName}";
+              default = "${config.subdomain}.${fqdnOrHostName}";
             };
 
             fqdn = mkOption {
               internal = true;
               type = types.str;
-              default = "${subdomain}.${fqdnOrHostName}";
+              default = "${config.subdomain}.${fqdnOrHostName}";
             };
 
             localFqdn = mkOption {
               internal = true;
               type = types.str;
-              default = "${subdomain}.${localFqdn}";
+              default = "${config.subdomain}.${localFqdn}";
             };
 
             href = mkOption {

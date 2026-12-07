@@ -5,12 +5,13 @@
   ...
 }:
 let
-  inherit (builtins) elem elemAt;
+  inherit (builtins) elem elemAt concatStringsSep;
   inherit (lib)
     mkDefault
     mkForce
     mkIf
     mkOption
+    pipe
     removeSuffix
     types
     ;
@@ -98,22 +99,47 @@ in
       caddy = mkIf (cfg.site.reverse-proxy == "caddy") {
         enable = mkDefault true;
 
-        snippets.coraza-grocy = mkDefault ''
-          coraza_waf {
-            load_owasp_crs
+        snippets.coraza-grocy =
+          let
+            rule3 =
+              pipe
+                [
+                  920270
+                  920420
+                  921150
+                  932125
+                  932130
+                  932340
+                  932370
+                  933180
+                  941100
+                  941310
+                  942100
+                  942190
+                  942540
+                ]
+                [
+                  (map (n: "ctl:ruleRemoveById=${toString n}"))
+                  (concatStringsSep ",")
+                ];
+          in
+          mkDefault ''
+            coraza_waf {
+              load_owasp_crs
 
-            directives `
-              SecRule REQUEST_URI "@beginsWith /api/" "id:5000001,phase:1,pass,log,ctl:ruleRemoveById=911100"
-              SecRule REQUEST_URI "@beginsWith /api/user/settings/" "id:5000002,phase:1,pass,log,ctl:ruleRemoveById=942190"
+              directives `
+                SecRule REQUEST_URI "@beginsWith /api/"                       "id:5000001,phase:1,pass,log,ctl:ruleRemoveById=911100"
+                SecRule REQUEST_URI "@beginsWith /api/user/settings/"         "id:5000002,phase:1,pass,log,ctl:ruleRemoveById=942190"
+                SecRule REQUEST_URI "@beginsWith /api/files/productpictures/" "id:5000003,phase:1,pass,log,${rule3}"
 
-              Include @coraza.conf-recommended
-              Include @crs-setup.conf.example
-              Include @owasp_crs/*.conf
+                Include @coraza.conf-recommended
+                Include @crs-setup.conf.example
+                Include @owasp_crs/*.conf
 
-              SecRuleEngine On
-            `
-          }
-        '';
+                SecRuleEngine On
+              `
+            }
+          '';
 
         virtualHosts =
           let

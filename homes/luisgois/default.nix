@@ -15,6 +15,7 @@
       pkgs.bc
       pkgs.bitwarden-desktop
       pkgs.calcurse
+      pkgs.drawio
       pkgs.dua
       pkgs.easyeffects
       pkgs.fselect
@@ -52,6 +53,7 @@
       self'.packages.brightness
       self'.packages.help
       self'.packages.ipa
+      self'.packages.mkshellnix
       self'.packages.mktouch
       self'.packages.mounts
       # self'.packages.mpd-notification

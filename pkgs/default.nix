@@ -35,6 +35,7 @@
         ipa = callPackage ./ipa { };
         jdownloader2 = callPackage ./jdownloader2 { };
         mknix = callPackage ./mknix { };
+        mkshellnix = callPackage ./mkshellnix { };
         mktouch = callPackage ./mktouch { };
         mounts = callPackage ./mounts { };
         mpd-notification = callPackage ./mpd-notification { inherit notify-music; };

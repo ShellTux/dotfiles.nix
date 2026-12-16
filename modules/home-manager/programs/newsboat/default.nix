@@ -1,7 +1,12 @@
 { config, lib, ... }:
 let
   inherit (builtins) map readFile concatStringsSep;
-  inherit (lib) mkOption mkIf mkDefault;
+  inherit (lib)
+    mkDefault
+    mkIf
+    mkOption
+    pipe
+    ;
   inherit (lib.types) bool;
 
   cfg = config.programs.newsboat;
@@ -21,14 +26,17 @@ in
       reloadTime = 15;
 
       extraConfig =
-        [
-          ./extra-config
-          ./vim
-          ./highlights
-          ./macros
-        ]
-        |> map readFile
-        |> concatStringsSep "\n";
+        pipe
+          [
+            ./extra-config
+            ./vim
+            ./highlights
+            ./macros
+          ]
+          [
+            (map readFile)
+            (concatStringsSep "\n")
+          ];
     };
   };
 }

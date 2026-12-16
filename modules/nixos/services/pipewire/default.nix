@@ -1,12 +1,14 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
+  inherit (lib) mkOption mkIf;
   inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursive;
 
   cfg = config.services.pipewire;
 in
@@ -24,7 +26,7 @@ in
   };
 
   config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.pipewire = mkDefault {
+    services.pipewire = mkDefaultRecursive {
       alsa = {
         enable = true;
         support32Bit = true;

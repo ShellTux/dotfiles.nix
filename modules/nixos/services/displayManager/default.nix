@@ -5,11 +5,7 @@
   ...
 }:
 let
-  inherit (lib)
-    mkOption
-    mkIf
-    mkDefault
-    ;
+  inherit (lib) mkOption mkIf;
   inherit (lib.types) bool;
   inherit (pkgs.nixos-artwork) wallpapers;
 
@@ -39,7 +35,6 @@ in
           pkgs.kdePackages.qtvirtualkeyboard
           custom-elegant-sddm
         ];
-        theme = mkDefault "Elegant";
         wayland.enable = true;
       };
     };

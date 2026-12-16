@@ -33,14 +33,14 @@ in
       "${subdomain}".extraConfig = ''
         encode zstd gzip
 
-        reverse_proxy :${cfg.environment.SERVER_PORT |> toString} {
+        reverse_proxy :${toString cfg.environment.SERVER_PORT} {
           header_up X-Real-IP {remote_host}
         }
       '';
 
       ":7006".extraConfig = ''
         import https
-        import reverse-proxy 127.0.0.1 ${cfg.environment.SERVER_PORT |> toString}
+        import reverse-proxy 127.0.0.1 ${toString cfg.environment.SERVER_PORT}
       '';
     };
   };

@@ -1,7 +1,12 @@
 { config, lib, ... }:
 let
   inherit (builtins) readFile fromTOML;
-  inherit (lib) mkOption mkIf mkDefault;
+  inherit (lib)
+    mkDefault
+    mkIf
+    mkOption
+    pipe
+    ;
   inherit (lib.types) bool;
 
   cfg = config.programs.oh-my-posh;
@@ -20,7 +25,10 @@ in
       enableBashIntegration = true;
       enableZshIntegration = true;
 
-      settings = readFile ./oh-my-posh.toml |> fromTOML;
+      settings = pipe ./oh-my-posh.toml [
+        readFile
+        fromTOML
+      ];
     };
   };
 }

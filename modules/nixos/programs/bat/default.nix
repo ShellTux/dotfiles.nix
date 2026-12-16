@@ -26,17 +26,15 @@ in
         theme = "TwoDark";
         pager = "'less --RAW-CONTROL-CHARS --quit-if-one-screen --mouse'";
         # HACK: wrap spaces inside single quotes
-        map-syntax =
-          [
-            "*.ino:C++"
-            ".ignore:Git Ignore"
-            "aliasrc:Bourne Again Shell (bash)"
-            "bash_profile:Bourne Again Shell (bash)"
-            "bashrc:Bourne Again Shell (bash)"
-            "*.conf:INI"
-            "dunstrc:INI"
-          ]
-          |> map (syntax: "'${syntax}'");
+        map-syntax = map (syntax: "'${syntax}'") [
+          "*.ino:C++"
+          ".ignore:Git Ignore"
+          "aliasrc:Bourne Again Shell (bash)"
+          "bash_profile:Bourne Again Shell (bash)"
+          "bashrc:Bourne Again Shell (bash)"
+          "*.conf:INI"
+          "dunstrc:INI"
+        ];
       };
 
       extraPackages =

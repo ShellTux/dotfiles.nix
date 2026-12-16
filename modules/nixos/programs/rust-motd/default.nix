@@ -1,19 +1,21 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (builtins) mapAttrs;
   inherit (lib)
-    mkOption
-    mkIf
-    mkDefault
-    getExe
     filterAttrs
+    getExe
+    mkIf
+    mkOption
+    pipe
     ;
   inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursive;
 
   figlet = getExe pkgs.figlet;
   hostname = getExe pkgs.hostname;
@@ -42,13 +44,14 @@ in
         "load_avg"
         "banner"
       ];
-      settings = {
-        uptime.prefix = mkDefault "Up";
-        filesystems = mkDefault (config.fileSystems |> mapAttrs (mount: _: mount));
-        memory.swap_pos = mkDefault "below";
-        last_login = mkDefault (
-          config.users.users |> filterAttrs (_: userConfig: userConfig.isNormalUser) |> mapAttrs (_: _: 3)
-        );
+      settings = mkDefaultRecursive {
+        uptime.prefix = "Up";
+        filesystems = mapAttrs (mount: _: mount) config.fileSystems;
+        memory.swap_pos = "below";
+        last_login = pipe config.users.users [
+          (filterAttrs (_: userConfig: userConfig.isNormalUser))
+          (mapAttrs (_: _: 3))
+        ];
         load_avg.format = "Load (1, 5, 15 min.): {one:.02}, {five:.02}, {fifteen:.02}";
         banner = {
           color = "green";

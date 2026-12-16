@@ -18,7 +18,7 @@ let
       imports = [ path ];
 
       options.programs.${name} = {
-        flavour = mkFlavourOption "${path}/flavours" "config1";
+        flavour = mkFlavourOption (path + "/flavours") "config1";
 
         disableModule = mkOption {
           description = "Whether to disable ${name} configuration";

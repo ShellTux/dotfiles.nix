@@ -10,7 +10,7 @@ let
     stringLength
     toString
     ;
-  inherit (lib) mkIf mkMerge;
+  inherit (lib) mkIf mkMerge pipe;
 
   scratchpad =
     {
@@ -22,12 +22,15 @@ let
     }:
     let
       session-suffix =
-        [
-          key
-          command
-        ]
-        |> filter (s: stringLength s > 0)
-        |> concatStringsSep "-";
+        pipe
+          [
+            key
+            command
+          ]
+          [
+            (filter (s: stringLength s > 0))
+            (concatStringsSep "-")
+          ];
 
       session-name = "scratch-${session-suffix}";
       cmd = if stringLength command == 0 then "" else "'${command}'";

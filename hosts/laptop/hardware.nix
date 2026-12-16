@@ -53,11 +53,12 @@ in
   };
 
   swapDevices =
-    [
-      "/dev/disk/by-partuuid/4d505ab1-327c-4b26-bc9b-dad48e4b7c1e"
-    ]
-    |> map (device: {
-      inherit device;
-      randomEncryption.enable = true;
-    });
+    map
+      (device: {
+        inherit device;
+        randomEncryption.enable = true;
+      })
+      [
+        "/dev/disk/by-partuuid/4d505ab1-327c-4b26-bc9b-dad48e4b7c1e"
+      ];
 }

@@ -1,12 +1,14 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (lib) mkOption mkIf mkDefault;
   inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursive;
 
   base16Scheme = colorscheme: "${pkgs.base16-schemes}/share/themes/${colorscheme}.yaml";
 
@@ -68,9 +70,11 @@ in
         terminal = 0.85;
       };
 
-      targets = {
+      targets = mkDefaultRecursive {
         kde.enable = false;
         nixvim.enable = false;
+        # Plasma manages Qt styling; Kvantum overrides break plasmashell/kwin
+        qt.enable = false;
       };
     };
 

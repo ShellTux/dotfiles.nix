@@ -20,6 +20,12 @@ let
   figlet = getExe pkgs.figlet;
   hostname = getExe pkgs.hostname;
   lolcat = getExe pkgs.lolcat;
+  rust-motd = getExe pkgs.rust-motd;
+
+  settingsFile = (pkgs.formats.toml { }).generate "rust-motd.toml" cfg.settings;
+  motd = pkgs.writeShellScriptBin "motd" ''
+    exec ${rust-motd} /etc/rust-motd/config.toml "$@"
+  '';
 
   cfg = config.programs.rust-motd;
 in
@@ -58,6 +64,11 @@ in
           command = ''printf 'Servidor %s\n' "$(${hostname})" | ${figlet} -f slant | ${lolcat}'';
         };
       };
+    };
+
+    environment = {
+      etc."rust-motd/config.toml".source = settingsFile;
+      systemPackages = [ motd ];
     };
   };
 }

@@ -1,10 +1,12 @@
 # laptop
 
+![GOD_NAME](GOD_IMAGE_URL)
+
 ## Install nixos on a remote machine
 
 ```sh
-nixos-anywhere test --flake .#laptop --vm-test
-nixos-anywhere test --flake .#laptop --target-host root@<ip address>
+nixos-anywhere --flake .#laptop --vm-test
+nixos-anywhere --flake .#laptop --target-host root@<ip address>
 ssh-keygen -R <ip address>
 ```
 
@@ -25,16 +27,77 @@ nixos-rebuild switch --flake .#laptop --sudo
 nixos-rebuild switch --flake .#laptop --target-host <user>@<ip address> --sudo
 # Build and activate remotely
 nixos-rebuild switch --flake .#laptop --build-host <user>@<ip address> --target-host <user>@<ip address> --sudo
-# List generations
-nixos-rebuild list-generations --flake .#laptop
 ```
 
 ## Secrets keys
 
-- Install sops age key at location specified `sops.age.keyFile`:
+Age keys are dedicated (never derived from SSH). Each secrets file has two
+recipients: `admin` and this host. See
+[sops key management](../../docs/sops-key-management.md) for the full workflow.
+
+1. Key file location (set in `hosts/default.nix`)
 
 ```sh
-$ nix repl
-nix-repl> :lf .
-outputs.nixosConfigurations.laptop.config.sops.age.keyFile
+/var/lib/sops/age/host-laptop.txt
+
+# Or check nix option
+just nixos repl --profile=laptop
+nix-repl> config.sops.age.keyFile
+"/var/lib/sops/age/host-laptop.txt"
+```
+
+2. Create the directories with the required permissions
+
+```sh
+$ sudo install -d -m 755 -o root -g root /var/lib/sops
+$ sudo install -d -m 750 -o root -g users /var/lib/sops/age
+```
+
+3. Generate the sops key file
+
+```sh
+$ sudo age-keygen -o /var/lib/sops/age/host-laptop.txt
+$ sudo chmod 600 /var/lib/sops/age/host-laptop.txt
+```
+
+For a fresh install, generate it locally under a temporary root and pass it
+with `nixos-anywhere --extra-files <dir>`.
+
+4. Get public key
+
+```sh
+$ sudo age-keygen -y /var/lib/sops/age/host-laptop.txt
+```
+
+5. Update `.sops.yaml`
+
+```diff
+ keys:
+   - &admin agepublickey_admin
++
++  - &host-laptop agepublickey_laptop
+ creation_rules:
++  - path_regex: hosts/laptop/secrets\.(yaml|json|env|ini)$
++    key_groups: [{ age: [*admin, *host-laptop] }]
+```
+
+6. Create `secrets.yaml` with the admin key
+
+```sh
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/admin.txt' sops hosts/laptop/secrets.yaml
+```
+
+7. Edit `secrets.yaml`
+
+```sh
+# With the admin key
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/admin.txt' sops edit hosts/laptop/secrets.yaml
+# With the host key
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/host-laptop.txt' sops edit hosts/laptop/secrets.yaml
+```
+
+8. Update Nix configuration to provide your `secrets.yaml`
+
+```nix
+sops.defaultSopsFile = ./secrets.yaml;
 ```

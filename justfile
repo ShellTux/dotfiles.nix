@@ -27,6 +27,12 @@ home_cmd(command, profile, build-host, uri, extra) := if command == "repl" {
     + " --flake " + uri + "#" + profile
   }
 
+sops_cmd(subcommand) := if subcommand == "updatekeys" {
+    "git ls-files -z 'secrets.yaml' '**/secrets.yaml' | xargs -0 --no-run-if-empty --max-args=1 sops updatekeys -y"
+  } else {
+    "echo 'Unknown sops subcommand: " + subcommand + "' >&2; exit 2"
+  }
+
 [arg("profile", long="profile", short)]
 [arg("target", long="target", short)]
 [arg("build-host", long="build-host", short)]
@@ -52,6 +58,9 @@ test:
 
 check:
     nix flake check --all-systems --no-build
+
+sops subcommand:
+    {{ sops_cmd(subcommand) }}
 
 gc:
     nix-collect-garbage --delete-older-than 7d

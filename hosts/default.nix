@@ -48,7 +48,7 @@ let
             nixosModules.default
 
             {
-              sops.age.keyFile = "/var/lib/sops/age/keys.txt";
+              sops.age.keyFile = "/var/lib/sops/age/host-${name}.txt";
 
               nixpkgs = {
                 inherit overlays;

@@ -31,76 +31,72 @@ nixos-rebuild switch --flake .#freya --build-host <user>@<ip address> --target-h
 
 ## Secrets keys
 
-1. First get sops age key file location
+Age keys are dedicated (never derived from SSH). Each secrets file has two
+recipients: `admin` and this host. See
+[sops key management](../../docs/sops-key-management.md) for the full workflow.
+
+1. Key file location (set in `hosts/default.nix`)
 
 ```sh
-$ nix repl
-nix-repl> :lf .
-outputs.nixosConfigurations.freya.config.sops.age.keyFile
-```
+/var/lib/sops/age/host-freya.txt
 
-Or
-
-```sh
-$ just nixos repl --profile=freya
+# Or check nix option
+just nixos repl --profile=freya
 nix-repl> config.sops.age.keyFile
+"/var/lib/sops/age/host-freya.txt"
 ```
 
-2. Create output directory
+2. Create the directories with the required permissions
 
 ```sh
-$ mkdir --parents "$(dirname "<key.txt>")"
+$ sudo install -d -m 755 -o root -g root /var/lib/sops
+$ sudo install -d -m 750 -o root -g users /var/lib/sops/age
 ```
 
-3. Generate sops key file
+3. Generate the sops key file
 
 ```sh
-$ age-keygen -o "<key.txt>"
+$ sudo age-keygen -o /var/lib/sops/age/host-freya.txt
+$ sudo chmod 600 /var/lib/sops/age/host-freya.txt
 ```
+
+For a fresh install, generate it locally under a temporary root and pass it
+with `nixos-anywhere --extra-files <dir>`.
 
 4. Get public key
 
 ```sh
-$ age-keygen -y "<key.txt>"
+$ sudo age-keygen -y /var/lib/sops/age/host-freya.txt
 ```
 
 5. Update `.sops.yaml`
 
 ```diff
-@@ -2,9 +2,14 @@
- # age-keygen --output <key.txt>
- # age-keygen -y <key.txt> # To get public key
  keys:
-   - &name agepublickey_name
-+  - &freya agepublickey_freya
+   - &admin agepublickey_admin
++
++  - &host-freya agepublickey_freya
  creation_rules:
-   - path_regex: hosts/name/secrets\.(yaml|json|env|ini)$
-     key_groups:
-     - age:
-       - *name
 +  - path_regex: hosts/freya/secrets\.(yaml|json|env|ini)$
-+    key_groups:
-+    - age:
-+      - *freya
++    key_groups: [{ age: [*admin, *host-freya] }]
 ```
 
-6. Create `secrets.yaml`
-
-Create with the user to edit files to create `secrets.yaml` with correct permissions.
+6. Create `secrets.yaml` with the admin key
 
 ```sh
-$ sops hosts/freya/secrets.yaml
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/admin.txt' sops hosts/freya/secrets.yaml
 ```
 
-After creating the `secrets.yaml` file, to edit:
+7. Edit `secrets.yaml`
 
 ```sh
-$ sops edit hosts/freya/secrets.yaml
-# Or specify location
-$ SOPS_AGE_KEY_FILE=<key.txt> sops edit hosts/freya/secrets.yaml
+# With the admin key
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/admin.txt' sops edit hosts/freya/secrets.yaml
+# With the host key
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/host-freya.txt' sops edit hosts/freya/secrets.yaml
 ```
 
-7. Update Nix configuration to provide your `secrets.yaml`
+8. Update Nix configuration to provide your `secrets.yaml`
 
 ```nix
 sops.defaultSopsFile = ./secrets.yaml;

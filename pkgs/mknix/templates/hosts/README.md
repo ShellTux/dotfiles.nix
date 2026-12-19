@@ -31,68 +31,72 @@ nixos-rebuild switch --flake .#HOST_NAME --build-host <user>@<ip address> --targ
 
 ## Secrets keys
 
-1. First get sops age key file location
+Age keys are dedicated (never derived from SSH). Each secrets file has two
+recipients: `admin` and this host. See
+[sops key management](../../docs/sops-key-management.md) for the full workflow.
+
+1. Key file location (set in `hosts/default.nix`)
 
 ```sh
-$ nix repl
-nix-repl> :lf .
-outputs.nixosConfigurations.HOST_NAME.config.sops.age.keyFile
+/var/lib/sops/age/host-HOST_NAME.txt
+
+# Or check nix option
+just nixos repl --profile=HOST_NAME
+nix-repl> config.sops.age.keyFile
+"/var/lib/sops/age/host-HOST_NAME.txt"
 ```
 
-2. Create output directory
+2. Create the directories with the required permissions
 
 ```sh
-$ mkdir --parents "$(dirname "<key.txt>")"
+$ sudo install -d -m 755 -o root -g root /var/lib/sops
+$ sudo install -d -m 750 -o root -g users /var/lib/sops/age
 ```
 
-3. Generate sops key file
+3. Generate the sops key file
 
 ```sh
-$ age-keygen -o "<key.txt>"
+$ sudo age-keygen -o /var/lib/sops/age/host-HOST_NAME.txt
+$ sudo chmod 600 /var/lib/sops/age/host-HOST_NAME.txt
 ```
+
+For a fresh install, generate it locally under a temporary root and pass it
+with `nixos-anywhere --extra-files <dir>`.
 
 4. Get public key
 
 ```sh
-$ age-keygen -y "<key.txt>"
+$ sudo age-keygen -y /var/lib/sops/age/host-HOST_NAME.txt
 ```
 
 5. Update `.sops.yaml`
 
 ```diff
-@@ -2,9 +2,14 @@
- # age-keygen --output <key.txt>
- # age-keygen -y <key.txt> # To get public key
  keys:
-   - &name agepublickey_name
-+  - &HOST_NAME agepublickey_HOST_NAME
+   - &admin agepublickey_admin
++
++  - &host-HOST_NAME agepublickey_HOST_NAME
  creation_rules:
-   - path_regex: hosts/name/secrets\.(yaml|json|env|ini)$
-     key_groups:
-     - age:
-       - *name
 +  - path_regex: hosts/HOST_NAME/secrets\.(yaml|json|env|ini)$
-+    key_groups:
-+    - age:
-+      - *HOST_NAME
++    key_groups: [{ age: [*admin, *host-HOST_NAME] }]
 ```
 
-6. Create `secrets.yaml`
-
-Create with the user to edit files to create `secrets.yaml` with correct permissions.
+6. Create `secrets.yaml` with the admin key
 
 ```sh
-$ sops hosts/HOST_NAME/secrets.yaml
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/admin.txt' sops hosts/HOST_NAME/secrets.yaml
 ```
 
-After creating the `secrets.yaml` file, to edit:
+7. Edit `secrets.yaml`
 
 ```sh
-$ sops edit hosts/HOST_NAME/secrets.yaml
-$ sudo -E SOPS_AGE_KEY_FILE=<key.txt> sops edit hosts/HOST_NAME/secrets.yaml # If you need additional permissions to read the file
+# With the admin key
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/admin.txt' sops edit hosts/HOST_NAME/secrets.yaml
+# With the host key
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/host-HOST_NAME.txt' sops edit hosts/HOST_NAME/secrets.yaml
 ```
 
-7. Update Nix configuration to provide your `secrets.yaml`
+8. Update Nix configuration to provide your `secrets.yaml`
 
 ```nix
 sops.defaultSopsFile = ./secrets.yaml;

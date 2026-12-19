@@ -36,6 +36,7 @@ let
 
         modules = extraModules ++ [
           homeManagerModules.default
+          ({ config, ... }: { sops.age.keyFile = "${config.xdg.configHome}/sops/age/home-${name}.txt"; })
           {
             nixpkgs = {
               inherit overlays;
@@ -72,11 +73,6 @@ in
 
     dev = mkHome {
       name = "dev";
-      system = "x86_64-linux";
-    };
-
-    streamer = mkHome {
-      name = "streamer";
       system = "x86_64-linux";
     };
 

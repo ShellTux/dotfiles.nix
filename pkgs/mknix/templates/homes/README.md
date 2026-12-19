@@ -10,68 +10,71 @@ home-manager generations
 
 ## Secrets keys
 
-1. First get sops age key file location
+Age keys are dedicated (never derived from SSH). Each secrets file has two
+recipients: `admin` and this home. See
+[sops key management](../../docs/sops-key-management.md) for the full workflow.
+
+1. Key file location (set in `homes/default.nix`)
 
 ```sh
-$ nix repl
-nix-repl> :lf .
-outputs.homeConfigurations.USERNAME.config.sops.age.keyFile
+~/.config/sops/age/home-USERNAME.txt
+
+# Or check nix option
+just home repl --profile=USERNAME
+nix-repl> config.sops.age.keyFile
+"/home/USERNAME/.config/sops/age/home-USERNAME.txt"
 ```
 
-2. Create output directory
+Only this home's key may live in `~/.config/sops/age`. The admin and host keys
+live in `/var/lib/sops/age`.
+
+2. Create the output directory
 
 ```sh
-$ mkdir --parents "$(dirname "<key.txt>")"
+$ install -d -m 700 ~/.config/sops/age
 ```
 
-3. Generate sops key file
+3. Generate the sops key file
 
 ```sh
-$ age-keygen -o "<key.txt>"
+$ age-keygen -o ~/.config/sops/age/home-USERNAME.txt
+$ chmod 600 ~/.config/sops/age/home-USERNAME.txt
 ```
 
 4. Get public key
 
 ```sh
-$ age-keygen -y "<key.txt>"
+$ age-keygen -y ~/.config/sops/age/home-USERNAME.txt
 ```
 
 5. Update `.sops.yaml`
 
 ```diff
-@@ -2,9 +2,14 @@
- # age-keygen --output <key.txt>
- # age-keygen -y <key.txt> # To get public key
  keys:
-   - &name agepublickey_name
-+  - &USERNAME agepublickey_USERNAME
+   - &admin agepublickey_admin
++
++  - &home-USERNAME agepublickey_USERNAME
  creation_rules:
-   - path_regex: homes/name/secrets\.(yaml|json|env|ini)$
-     key_groups:
-     - age:
-       - *name
 +  - path_regex: homes/USERNAME/secrets\.(yaml|json|env|ini)$
-+    key_groups:
-+    - age:
-+      - *USERNAME
++    key_groups: [{ age: [*admin, *home-USERNAME] }]
 ```
 
-6. Create `secrets.yaml`
-
-Create with the user to edit files to create `secrets.yaml` with correct permissions.
+6. Create `secrets.yaml` with the admin key
 
 ```sh
-$ sops homes/USERNAME/secrets.yaml
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/admin.txt' sops homes/USERNAME/secrets.yaml
 ```
 
-After creating the `secrets.yaml` file, to edit:
+7. Edit `secrets.yaml`
 
 ```sh
-$ sops edit homes/USERNAME/secrets.yaml
-$ sudo -E SOPS_AGE_KEY_FILE=<key.txt> sops edit homes/USERNAME/secrets.yaml # If you need additional permissions to read the file
+# With the admin key
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/admin.txt' sops edit homes/USERNAME/secrets.yaml
+# With the home key
+$ SOPS_AGE_KEY_FILE=~/.config/sops/age/home-USERNAME.txt sops edit homes/USERNAME/secrets.yaml
 ```
 
-7. Update Nix configuration to provide your `secrets.yaml`
+8. Update Nix configuration to provide your `secrets.yaml`
 
 ```nix
 sops.defaultSopsFile = ./secrets.yaml;

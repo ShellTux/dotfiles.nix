@@ -31,10 +31,73 @@ nixos-rebuild switch --flake .#ra --build-host <user>@<ip address> --target-host
 
 ## Secrets keys
 
-- Install sops age key at location specified `sops.age.keyFile`:
+Age keys are dedicated (never derived from SSH). Each secrets file has two
+recipients: `admin` and this host. See
+[sops key management](../../docs/sops-key-management.md) for the full workflow.
+
+1. Key file location (set in `hosts/default.nix`)
 
 ```sh
-$ nix repl
-nix-repl> :lf .
-outputs.nixosConfigurations.ra.config.sops.age.keyFile
+/var/lib/sops/age/host-ra.txt
+
+# Or check nix option
+just nixos repl --profile=ra
+nix-repl> config.sops.age.keyFile
+"/var/lib/sops/age/host-ra.txt"
+```
+
+2. Create the directories with the required permissions
+
+```sh
+$ sudo install -d -m 755 -o root -g root /var/lib/sops
+$ sudo install -d -m 750 -o root -g users /var/lib/sops/age
+```
+
+3. Generate the sops key file
+
+```sh
+$ sudo age-keygen -o /var/lib/sops/age/host-ra.txt
+$ sudo chmod 600 /var/lib/sops/age/host-ra.txt
+```
+
+For a fresh install, generate it locally under a temporary root and pass it
+with `nixos-anywhere --extra-files <dir>`.
+
+4. Get public key
+
+```sh
+$ sudo age-keygen -y /var/lib/sops/age/host-ra.txt
+```
+
+5. Update `.sops.yaml`
+
+```diff
+ keys:
+   - &admin agepublickey_admin
++
++  - &host-ra agepublickey_ra
+ creation_rules:
++  - path_regex: hosts/ra/secrets\.(yaml|json|env|ini)$
++    key_groups: [{ age: [*admin, *host-ra] }]
+```
+
+6. Create `secrets.yaml` with the admin key
+
+```sh
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/admin.txt' sops hosts/ra/secrets.yaml
+```
+
+7. Edit `secrets.yaml`
+
+```sh
+# With the admin key
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/admin.txt' sops edit hosts/ra/secrets.yaml
+# With the host key
+$ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/host-ra.txt' sops edit hosts/ra/secrets.yaml
+```
+
+8. Update Nix configuration to provide your `secrets.yaml`
+
+```nix
+sops.defaultSopsFile = ./secrets.yaml;
 ```

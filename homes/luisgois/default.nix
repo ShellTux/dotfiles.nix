@@ -15,6 +15,7 @@
       pkgs.bc
       pkgs.bitwarden-desktop
       pkgs.calcurse
+      pkgs.curl
       pkgs.drawio
       pkgs.dua
       pkgs.easyeffects
@@ -42,6 +43,7 @@
       pkgs.speedtest-cli
       pkgs.supersonic
       pkgs.tealdeer
+      pkgs.tor-browser
       pkgs.trilium-desktop
       pkgs.unar
       pkgs.vimv
@@ -110,6 +112,7 @@
     nh.enable = true;
     nix-index-database.comma.enable = true;
     nix-index.enable = true;
+    nix-search-tv.enable = true;
     nix-your-shell.enable = true;
     nushell.enable = true;
     oh-my-posh.enable = true;

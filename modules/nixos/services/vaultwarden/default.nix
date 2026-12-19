@@ -5,15 +5,29 @@
   ...
 }:
 let
-  inherit (builtins) elem;
+  inherit (builtins) elem concatStringsSep;
   inherit (lib)
     mkDefault
-    mkOption
     mkIf
+    mkOption
+    pipe
     removeSuffix
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
+
+  rules."/api/" =
+    pipe
+      [
+        911100
+        911101
+        920120
+      ]
+      [
+        (map toString)
+        (map (id: "ctl:ruleRemoveById=${id}"))
+        (concatStringsSep ",")
+      ];
 
   cfg = config.services.vaultwarden;
 in
@@ -52,8 +66,7 @@ in
             load_owasp_crs
 
             directives `
-              SecRule REQUEST_URI "@beginsWith /api/" "id:4000001,phase:1,pass,log,ctl:ruleRemoveById=911100"
-              SecRule REQUEST_URI "@beginsWith /api/" "id:4000002,phase:1,pass,log,ctl:ruleRemoveById=911101"
+              SecRule REQUEST_URI "@beginsWith /api/" "id:4000001,phase:1,pass,log,${rules."/api/"}"
 
               Include @coraza.conf-recommended
               Include @crs-setup.conf.example

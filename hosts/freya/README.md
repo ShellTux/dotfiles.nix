@@ -20,13 +20,16 @@ ssh-keygen -R <ip address>
 > For the remote ssh user, if not root, make sure to add it to the
 > `nix.settings.trusted-users` list.
 
+> [!TIP]
+> `--profile` can be omitted, it defaults to the current hostname.
+
 ```sh
 # Local machine
-nixos-rebuild switch --flake .#freya --sudo
+just nixos switch --profile=freya
 # Build locally, activate remotely
-nixos-rebuild switch --flake .#freya --target-host <user>@<ip address> --sudo
+just nixos switch --profile=freya --target='<user>@<ip address>'
 # Build and activate remotely
-nixos-rebuild switch --flake .#freya --build-host <user>@<ip address> --target-host <user>@<ip address> --sudo
+just nixos switch --profile=freya --build-host='<user>@<ip address>' --target='<user>@<ip address>'
 ```
 
 ## Secrets keys

@@ -2,10 +2,13 @@
 
 ## Activate home-manager profile
 
+> [!TIP]
+> `--profile` can be omitted, it defaults to the current user name.
+
 ```sh
-home-manager switch --flake .
+just home switch --profile=USERNAME
 # List generations
-home-manager generations
+just home generations --profile=USERNAME
 ```
 
 ## Secrets keys

@@ -2,14 +2,23 @@
 let
   inherit (builtins) readFile fromTOML;
   inherit (lib)
+    getExe
+    mkAfter
     mkDefault
     mkIf
     mkOption
+    mkOrder
     pipe
     ;
   inherit (lib.types) bool;
 
   cfg = config.programs.oh-my-posh;
+
+  ttyInit = shell: ''
+    if [ "$TERM" = "linux" ] || { [ "$XDG_SESSION_TYPE" = "tty" ] && [ -z "$SSH_CONNECTION" ]; }; then
+      eval "$(${getExe cfg.package} init ${shell} --config ${config.xdg.configHome}/oh-my-posh/tty.toml)"
+    fi
+  '';
 in
 {
   options.programs.oh-my-posh = {
@@ -29,6 +38,13 @@ in
         readFile
         fromTOML
       ];
+    };
+
+    xdg.configFile."oh-my-posh/tty.toml".source = ./oh-my-posh-tty.toml;
+
+    programs = {
+      zsh.initContent = mkOrder 1600 (ttyInit "zsh");
+      bash.initExtra = mkAfter (ttyInit "bash");
     };
   };
 }

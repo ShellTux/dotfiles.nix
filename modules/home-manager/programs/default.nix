@@ -69,6 +69,7 @@ in
       ./neovide
       ./newsboat
       ./nh
+      ./nix-search-tv
       ./nixvim
       ./nix-your-shell
       ./nushell

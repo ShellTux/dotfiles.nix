@@ -100,7 +100,6 @@
     direnv.enable = true;
     emacs.enable = true;
     ffmpeg.enable = true;
-    floorp.enable = true;
     fzf.enable = true;
     ghostty.enable = true;
     jellyfin.enable = true;

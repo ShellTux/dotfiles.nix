@@ -40,7 +40,6 @@ in
         # self'.packages.kitty
         pkgs.libnotify
         pkgs.pavucontrol
-        pkgs.pw-volume
         pkgs.pwvucontrol
         pkgs.qpwgraph
         pkgs.wofi

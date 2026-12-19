@@ -1,6 +1,8 @@
 {
   eza,
   installShellFiles,
+  oniguruma,
+  pkg-config,
   rustPlatform,
 }:
 let
@@ -14,6 +16,7 @@ buildRustPackage {
 
   nativeBuildInputs = [
     installShellFiles
+    pkg-config
   ];
 
   postInstall = ''
@@ -23,6 +26,8 @@ buildRustPackage {
       --fish completions/fish/mknix.fish \
       --zsh completions/zsh/_mknix
   '';
+
+  buildInputs = [ oniguruma ];
 
   cargoLock.lockFile = ./Cargo.lock;
 }

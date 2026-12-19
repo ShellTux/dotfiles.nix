@@ -110,7 +110,9 @@ in
 
   config = mkIf (cfg.enable && !cfg.disableModule) {
     services.kavita = {
-      tokenKeyFile = mkDefault config.sops.secrets."services/kavita/TokenKey".path;
+      settings.TokenKey = "@token_key@";
+
+      credentials.token_key = mkDefault config.sops.secrets."services/kavita/TokenKey".path;
     };
 
     services = {

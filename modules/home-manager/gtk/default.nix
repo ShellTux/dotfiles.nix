@@ -21,6 +21,7 @@ in
 
   config = mkIf (cfg.enable && !cfg.disableModule) {
     gtk = mkDefault {
+      gtk2.force = true;
       iconTheme = {
         name = "Papirus-Dark";
         package = pkgs.catppuccin-papirus-folders.override {

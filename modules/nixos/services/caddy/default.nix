@@ -70,7 +70,7 @@ in
           "github.com/mholt/caddy-ratelimit@v0.1.0"
           "github.com/porech/caddy-maxmind-geolocation@v1.0.3"
         ];
-        hash = "sha256-uICsxW8gteJUbvxI4ylTiLWi8BXRP3+V6P4mxJhs9+8=";
+        hash = "sha256-fX9nFE9JB+mAN5U8b7COUzhxk+/UBqtbqxrDzThMcdE=";
       };
 
       globalConfig = ''

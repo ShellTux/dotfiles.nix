@@ -1,6 +1,6 @@
 # ra
 
-![GOD_NAME](GOD_IMAGE_URL)
+![Ra](https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Re-Horakhty.svg/500px-Re-Horakhty.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail)
 
 ## Install nixos on a remote machine
 

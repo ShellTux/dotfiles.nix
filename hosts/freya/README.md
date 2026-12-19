@@ -1,6 +1,6 @@
 # freya
 
-![GOD_NAME](GOD_IMAGE_URL)
+![Freya](https://upload.wikimedia.org/wikipedia/commons/e/ec/Freyja_and_the_Necklace_by_James_Doyle_Penrose%2C_1890.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled)
 
 ## Install nixos on a remote machine
 

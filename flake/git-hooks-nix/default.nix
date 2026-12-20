@@ -2,7 +2,7 @@ _: {
   perSystem =
     { pkgs, lib, ... }:
     let
-      inherit (lib) getExe getExe';
+      inherit (lib) getExe pipe;
 
       gitleaks = getExe pkgs.gitleaks;
     in
@@ -50,11 +50,19 @@ _: {
 
           files = "\\.nix$";
 
-          entry = getExe' (pkgs.writeShellScriptBin "flake-check" ''
-            set -euo pipefail
-
-            nix flake check --all-systems --no-build
-          '') "flake-check";
+          entry =
+            pipe
+              {
+                name = "flake-check";
+                runtimeInputs = [ pkgs.nix ];
+                text = ''
+                  nix flake check --all-systems --no-build || nix flake check --all-systems
+                '';
+              }
+              [
+                pkgs.writeShellApplication
+                getExe
+              ];
 
           language = "system";
           pass_filenames = false;

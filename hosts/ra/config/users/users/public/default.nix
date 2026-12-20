@@ -13,7 +13,7 @@ in
   };
 
   services.immich = {
-    externalLibraries = [ "/home/${username}/Imagens" ];
+    readOnlyMediaPaths = [ "/home/${username}/Imagens" ];
     extraGroups = [ "users" ];
   };
 

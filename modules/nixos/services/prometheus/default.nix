@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  lib',
   ...
 }:
 let
@@ -8,9 +9,9 @@ let
     mkOption
     mkIf
     mkDefault
-    removeSuffix
     ;
   inherit (lib.types) bool;
+  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.prometheus;
 in
@@ -29,6 +30,6 @@ in
     };
 
     programs.rust-motd.settings.service_status.Prometheus =
-      removeSuffix ".service" config.systemd.services.prometheus.name;
+      serviceName config.systemd.services.prometheus;
   };
 }

@@ -16,10 +16,10 @@ let
     mkOption
     pipe
     mkDefault
-    removeSuffix
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
+  inherit (lib'.flake.systemd) serviceName;
 
   inherit (config.networking) fqdnOrHostName;
 
@@ -216,8 +216,7 @@ in
       users.${cfg.user}.extraGroups = [ "ssh-users" ];
     };
 
-    programs.rust-motd.settings.service_status.Forgejo =
-      removeSuffix ".service" config.systemd.services.forgejo.name;
+    programs.rust-motd.settings.service_status.Forgejo = serviceName config.systemd.services.forgejo;
 
     sops.secrets."services/authelia/${fqdnOrHostName}/oidc/clients/forgejo/client_secret" = {
       owner = config.services.authelia.instances."${fqdnOrHostName}".user;

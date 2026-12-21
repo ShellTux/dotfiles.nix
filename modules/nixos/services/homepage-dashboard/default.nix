@@ -10,11 +10,11 @@ let
     mkOption
     mkIf
     mkDefault
-    removeSuffix
     types
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
+  inherit (lib'.flake.systemd) serviceName;
   inherit (config.networking) fqdnOrHostName;
 
   cfg = config.services.homepage-dashboard;
@@ -131,7 +131,7 @@ in
     };
 
     programs.rust-motd.settings.service_status.Homepage =
-      removeSuffix ".service" config.systemd.services.homepage-dashboard.name;
+      serviceName config.systemd.services.homepage-dashboard;
 
     services = {
       authelia.instances."${fqdnOrHostName}".settings.access_control.rules = [

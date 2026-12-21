@@ -1,15 +1,16 @@
 {
   config,
   lib,
+  lib',
   ...
 }:
 let
   inherit (lib)
     mkIf
     mkOption
-    removeSuffix
     types
     ;
+  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.duckdns;
 in
@@ -25,7 +26,6 @@ in
   config = mkIf (cfg.enable && !cfg.disableModule) {
     services.duckdns = { };
 
-    programs.rust-motd.settings.service_status.Duckdns =
-      removeSuffix ".service" config.systemd.services.duckdns.name;
+    programs.rust-motd.settings.service_status.Duckdns = serviceName config.systemd.services.duckdns;
   };
 }

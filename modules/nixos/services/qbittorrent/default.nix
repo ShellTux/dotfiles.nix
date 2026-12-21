@@ -14,11 +14,11 @@ let
     mkEnableOption
     mkIf
     mkOption
-    removeSuffix
     types
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
+  inherit (lib'.flake.systemd) serviceName;
 
   caddyDownloadsPath = exposure: ''
     redir ${cfg.browser.path} ${cfg.browser.path}/ 308
@@ -159,7 +159,7 @@ in
     };
 
     programs.rust-motd.settings.service_status.Qbittorrent =
-      removeSuffix ".service" config.systemd.services.qbittorrent.name;
+      serviceName config.systemd.services.qbittorrent;
 
   };
 }

@@ -11,11 +11,11 @@ let
     mkDefault
     mkIf
     mkOption
-    removeSuffix
     types
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
+  inherit (lib'.flake.systemd) serviceName;
 
   defaultTarget = source: "/srv/kavita/${baseNameOf source}";
 
@@ -152,8 +152,7 @@ in
       };
     };
 
-    programs.rust-motd.settings.service_status.Kavita =
-      removeSuffix ".service" config.systemd.services.kavita.name;
+    programs.rust-motd.settings.service_status.Kavita = serviceName config.systemd.services.kavita;
 
     systemd.services.kavita.serviceConfig = mkIf (length cfg.readOnlyMediaPaths > 0) {
       BindReadOnlyPaths = map normalizeMount cfg.readOnlyMediaPaths;

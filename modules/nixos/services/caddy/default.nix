@@ -18,11 +18,11 @@ let
     mkOption
     pipe
     toIntBase10
-    removeSuffix
     ;
   inherit (lib.lists) unique;
   inherit (lib.types) bool attrs;
   inherit (lib'.flake.caddy) mkProxiesOption;
+  inherit (lib'.flake.systemd) serviceName;
 
   caddyPorts = pipe cfg.virtualHosts [
     attrNames
@@ -82,8 +82,7 @@ in
 
     networking.firewall.allowedTCPPorts = caddyPorts;
 
-    programs.rust-motd.settings.service_status.Caddy =
-      removeSuffix ".service" config.systemd.services.caddy.name;
+    programs.rust-motd.settings.service_status.Caddy = serviceName config.systemd.services.caddy;
 
     sops.secrets = {
       "tls/crt" = cfg.secrets.options;

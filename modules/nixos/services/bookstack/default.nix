@@ -13,13 +13,13 @@ let
     mkIf
     mkOption
     optional
-    removeSuffix
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake) mkDefaultRecursive;
   inherit (lib'.flake.networking) mkSiteOptions;
+  inherit (lib'.flake.systemd) serviceName;
 
-  bookstackService = config.systemd.services.phpfpm-bookstack.name;
+  bookstackService = config.systemd.services.phpfpm-bookstack;
 
   internalPort = 8101;
   fpm = config.services.phpfpm.pools.bookstack;
@@ -194,7 +194,7 @@ in
           group = "bookstack";
           mode = "0400";
           restartUnits = [
-            bookstackService
+            bookstackService.name
             config.systemd.services."bookstack-setup".name
           ];
         };
@@ -204,6 +204,6 @@ in
         "services/bookstack/APP_KEY" = conf;
       };
 
-    programs.rust-motd.settings.service_status.BookStack = removeSuffix ".service" bookstackService;
+    programs.rust-motd.settings.service_status.BookStack = serviceName bookstackService;
   };
 }

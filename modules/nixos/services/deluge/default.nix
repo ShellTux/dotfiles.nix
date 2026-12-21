@@ -11,10 +11,10 @@ let
     mkIf
     mkDefault
     optional
-    removeSuffix
     ;
   inherit (lib.types) bool path;
   inherit (lib'.flake.caddy) mkProxyOption;
+  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.deluge;
 in
@@ -53,8 +53,7 @@ in
 
     services.caddy.proxies = optional cfg.proxy.enable cfg.proxy;
 
-    programs.rust-motd.settings.service_status.Deluge =
-      removeSuffix ".service" config.systemd.services.delugeweb.name;
+    programs.rust-motd.settings.service_status.Deluge = serviceName config.systemd.services.delugeweb;
 
     systemd.tmpfiles.rules = [
       (mkIf (cfg.downloadPath != null) "d ${cfg.downloadPath} 0755 ${cfg.user} ${cfg.group} - -")

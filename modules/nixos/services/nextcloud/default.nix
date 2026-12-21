@@ -18,10 +18,10 @@ let
     mkIf
     mkOption
     optionalString
-    removeSuffix
     types
     ;
   inherit (lib'.flake.networking) mkSiteOptions;
+  inherit (lib'.flake.systemd) serviceName;
 
   fpm = config.services.phpfpm.pools.nextcloud;
   webserver = config.services."${cfg.webserver}";
@@ -327,7 +327,7 @@ in
     };
 
     programs.rust-motd.settings.service_status.Nextcloud =
-      removeSuffix ".service" config.systemd.services.phpfpm-nextcloud.name;
+      serviceName config.systemd.services.phpfpm-nextcloud;
 
     nixpkgs.overlays = [
       (_final: _prev: {

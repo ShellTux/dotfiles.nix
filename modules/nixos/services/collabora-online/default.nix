@@ -10,10 +10,10 @@ let
     mkIf
     mkOption
     optional
-    removeSuffix
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.caddy) mkProxyOption;
+  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.collabora-online;
 in
@@ -64,6 +64,6 @@ in
     services.caddy.proxies = optional cfg.proxy.enable cfg.proxy;
 
     programs.rust-motd.settings.service_status.Collabora =
-      removeSuffix ".service" config.systemd.services.collabora-online.name;
+      serviceName config.systemd.services.collabora-online;
   };
 }

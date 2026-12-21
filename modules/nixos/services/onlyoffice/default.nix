@@ -10,10 +10,10 @@ let
     mkDefault
     mkIf
     mkOption
-    removeSuffix
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
+  inherit (lib'.flake.systemd) serviceName;
 
   sops = {
     owner = "onlyoffice";
@@ -90,7 +90,7 @@ in
     };
 
     programs.rust-motd.settings.service_status.OnlyOffice =
-      removeSuffix ".service" config.systemd.services.onlyoffice.name;
+      serviceName config.systemd.services.onlyoffice;
 
     sops.secrets = {
       "services/onlyoffice/jwtSecretFile" = sops;

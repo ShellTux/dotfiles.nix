@@ -9,11 +9,11 @@ let
   inherit (lib)
     mkIf
     mkOption
-    removeSuffix
     types
     ;
   inherit (lib'.flake) mkDefaultRecursive;
   inherit (lib'.flake.networking) mkSiteOptions;
+  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.wiki-js;
 
@@ -86,7 +86,6 @@ in
       after = [ "postgresql.service" ];
     };
 
-    programs.rust-motd.settings.service_status.WikiJS =
-      removeSuffix ".service" config.systemd.services.wiki-js.name;
+    programs.rust-motd.settings.service_status.WikiJS = serviceName config.systemd.services.wiki-js;
   };
 }

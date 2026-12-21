@@ -23,12 +23,12 @@ let
     nameValuePair
     pipe
     range
-    removeSuffix
     replaceStrings
     toUpper
     types
     ;
   inherit (lib'.flake.networking) mkSiteOptions;
+  inherit (lib'.flake.systemd) serviceName;
   inherit (config.networking) fqdnOrHostName localFqdn;
 
   cfg = config.services.grocy;
@@ -509,9 +509,7 @@ in
 
       programs.rust-motd.settings.service_status = mapAttrs' (
         name: instance:
-        nameValuePair instance.homepage.display (
-          removeSuffix ".service" config.systemd.services."phpfpm-grocy-${name}".name
-        )
+        nameValuePair instance.homepage.display (serviceName config.systemd.services."phpfpm-grocy-${name}")
       ) enabledInstances;
     })
   ];

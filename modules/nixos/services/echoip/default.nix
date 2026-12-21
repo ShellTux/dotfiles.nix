@@ -13,10 +13,10 @@ let
     split
     reverseList
     toInt
-    removeSuffix
     ;
   inherit (lib.types) bool str;
   inherit (lib'.flake.caddy) genVirtualHosts;
+  inherit (lib'.flake.systemd) serviceName;
 
   port = pipe cfg.listenAddress [
     (split ":")
@@ -61,8 +61,7 @@ in
       listenAddress = ":8183";
     };
 
-    programs.rust-motd.settings.service_status.Echoip =
-      removeSuffix ".service" config.systemd.services.echoip.name;
+    programs.rust-motd.settings.service_status.Echoip = serviceName config.systemd.services.echoip;
 
     networking.firewall.allowedTCPPorts = [ port ];
 

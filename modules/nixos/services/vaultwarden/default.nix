@@ -11,10 +11,10 @@ let
     mkIf
     mkOption
     pipe
-    removeSuffix
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
+  inherit (lib'.flake.systemd) serviceName;
 
   rules."/api/" =
     pipe
@@ -57,7 +57,7 @@ in
     };
 
     programs.rust-motd.settings.service_status.Vaultwarden =
-      removeSuffix ".service" config.systemd.services.vaultwarden.name;
+      serviceName config.systemd.services.vaultwarden;
 
     services = {
       caddy = {

@@ -9,10 +9,10 @@ let
     mkOption
     mkIf
     mkDefault
-    removeSuffix
     ;
   inherit (lib.types) bool str port;
   inherit (lib'.flake.caddy) genVirtualHosts;
+  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.photoprism;
 in
@@ -57,6 +57,6 @@ in
     };
 
     programs.rust-motd.settings.service_status.Photoprism =
-      removeSuffix ".service" config.systemd.services.photoprism.name;
+      serviceName config.systemd.services.photoprism;
   };
 }

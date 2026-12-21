@@ -11,10 +11,10 @@ let
     mkOption
     mkIf
     mkDefault
-    removeSuffix
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
+  inherit (lib'.flake.systemd) serviceName;
 
   # https://grafana.com/grafana/dashboards/1860
   node-exporter-full = pkgs.fetchurl {
@@ -152,8 +152,7 @@ in
       };
     };
 
-    programs.rust-motd.settings.service_status.Grafana =
-      removeSuffix ".service" config.systemd.services.grafana.name;
+    programs.rust-motd.settings.service_status.Grafana = serviceName config.systemd.services.grafana;
 
     sops.secrets."grafana/secret-key" = {
       owner = "grafana";

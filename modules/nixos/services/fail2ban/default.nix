@@ -1,11 +1,13 @@
 {
   config,
   lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkOption mkIf removeSuffix;
+  inherit (lib) mkIf mkOption;
   inherit (lib.types) bool;
+  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.fail2ban;
 in
@@ -38,7 +40,6 @@ in
       };
     };
 
-    programs.rust-motd.settings.service_status.Fail2Ban =
-      removeSuffix ".service" config.systemd.services.fail2ban.name;
+    programs.rust-motd.settings.service_status.Fail2Ban = serviceName config.systemd.services.fail2ban;
   };
 }

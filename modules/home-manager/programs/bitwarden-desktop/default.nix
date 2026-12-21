@@ -8,6 +8,7 @@
 let
   inherit (lib)
     literalExpression
+    mkEnableOption
     mkIf
     mkMerge
     mkOption
@@ -19,6 +20,8 @@ let
 in
 {
   options.programs.bitwarden-desktop = {
+    enable = mkEnableOption "Whether to enable bitwarden-desktop";
+
     disableModule = mkOption {
       description = "Whether to disable this module configuration";
       type = types.bool;

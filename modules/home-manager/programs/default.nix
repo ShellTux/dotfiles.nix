@@ -41,6 +41,7 @@ in
     ++ [
       ./aerc
       ./bash
+      ./bitwarden-desktop
       ./brave
       ./btop
       ./chromium

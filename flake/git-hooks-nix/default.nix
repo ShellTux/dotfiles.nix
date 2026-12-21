@@ -2,6 +2,7 @@ _: {
   perSystem =
     { pkgs, lib, ... }:
     let
+      inherit (builtins) readFile;
       inherit (lib) getExe pipe;
 
       gitleaks = getExe pkgs.gitleaks;
@@ -46,7 +47,7 @@ _: {
           enable = true;
 
           name = "flake check";
-          description = "Run nix flake check when staged Nix files change";
+          description = "Run nix flake check when staged Nix changes alter the parsed expression";
 
           files = "\\.nix$";
 
@@ -54,10 +55,11 @@ _: {
             pipe
               {
                 name = "flake-check";
-                runtimeInputs = [ pkgs.nix ];
-                text = ''
-                  nix flake check --all-systems --no-build || nix flake check --all-systems
-                '';
+                runtimeInputs = [
+                  pkgs.git
+                  pkgs.nix
+                ];
+                text = readFile ./flake-check.sh;
               }
               [
                 pkgs.writeShellApplication
@@ -65,7 +67,7 @@ _: {
               ];
 
           language = "system";
-          pass_filenames = false;
+          pass_filenames = true;
         };
 
       };

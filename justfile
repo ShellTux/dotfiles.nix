@@ -8,7 +8,7 @@ help:
     just --list
 
 nixos_cmd(command, profile, target, build-host, uri, extra) := if command == "repl" {
-    "nixos-rebuild repl --flake $(realpath " + uri + ")#" + profile
+    "nixos-rebuild repl --flake path:" + uri + "#" + profile
   } else if target == "localhost" {
     "nixos-rebuild " + command + " " + extra
     + (if build-host != "" { "--build-host " + build-host + " " } else { "" })
@@ -20,7 +20,7 @@ nixos_cmd(command, profile, target, build-host, uri, extra) := if command == "re
   }
 
 home_cmd(command, profile, build-host, uri, extra) := if command == "repl" {
-    "home-manager repl --flake $(realpath " + uri + ")#" + profile
+    "home-manager repl --flake path:$(realpath " + uri + ")#" + profile
   } else {
     "home-manager " + command + " " + extra
     + (if build-host != "" { "--build-host " + build-host + " " } else { "" })

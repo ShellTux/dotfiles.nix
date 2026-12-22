@@ -138,6 +138,14 @@ in
       ];
     };
 
+    hera = mkHost {
+      name = "hera";
+      system = "x86_64-linux";
+      extraProfiles = [
+        (profiles.locale "pt")
+      ];
+    };
+
     # For Unit testing purposes
     test = mkHost {
       name = "test";

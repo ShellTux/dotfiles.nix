@@ -4,6 +4,7 @@ keys:
   - &host-laptop age13w8xpqjdmtydzrfh98pqrxc2epq2rze3vm6xxm9rhx88j2sa3ams28txc5
   - &host-ra age14h563937uzjn50r00dxc26ehp9pa87erfvyrzzhzv8k6q3n4qesqa22h3j
   - &host-freya age10j2rsmrdev5nv0xxrdaaeey5twzqu8p80r5w43a8cpzgh3ry9eusj9yq8h
+  - &host-hera age1d320k90q9y353mv9x5x75gwmcnujkndgntxzukzhncurdwc38fcq6utqvq
 
   - &home-luisgois age1f6ctydt8rupctvtlw84rwjj5ycw0y8glf56snse7td6q0h57jyks7hevh4
   - &home-streamer age12ve4uzk3vvhsqpalagcpmz3jsw92ar36y66g7xrhzesrdvty9dxs8hynwh
@@ -15,6 +16,8 @@ creation_rules:
     key_groups: [{ age: [*admin, *host-ra] }]
   - path_regex: hosts/freya/secrets\.(yaml|json|env|ini)$
     key_groups: [{ age: [*admin, *host-freya] }]
+  - path_regex: hosts/hera/secrets\.(yaml|json|env|ini)$
+    key_groups: [{ age: [*admin, *host-hera] }]
   - path_regex: homes/luisgois/secrets\.(yaml|json|env|ini)$
     key_groups: [{ age: [*admin, *home-luisgois] }]
   - path_regex: homes/streamer/secrets\.(yaml|json|env|ini)$

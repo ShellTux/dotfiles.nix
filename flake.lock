@@ -575,6 +575,22 @@
         "type": "github"
       }
     },
+    "kde-scratchpad": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1774195239,
+        "narHash": "sha256-/HvggiuI3ueNewHM2ooce2fEcXyeebr2uSQsPLUgC4o=",
+        "owner": "kenoiobi",
+        "repo": "kde-scratchpad",
+        "rev": "b10851e6e10879adefd2b404c40542a17c02deb4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kenoiobi",
+        "repo": "kde-scratchpad",
+        "type": "github"
+      }
+    },
     "nh": {
       "inputs": {
         "nixpkgs": [
@@ -1119,6 +1135,7 @@
         "ghostty-cursor-shaders": "ghostty-cursor-shaders",
         "git-hooks-nix": "git-hooks-nix",
         "home-manager": "home-manager",
+        "kde-scratchpad": "kde-scratchpad",
         "nh": "nh",
         "nix-index-database": "nix-index-database",
         "nix-topology": "nix-topology",

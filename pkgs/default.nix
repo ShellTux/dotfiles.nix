@@ -1,4 +1,4 @@
-{ ... }:
+{ inputs, ... }:
 {
   perSystem =
     {
@@ -34,6 +34,7 @@
         hyprland-power-saver = callPackage ./hyprland-power-saver { };
         ipa = callPackage ./ipa { };
         jdownloader2 = callPackage ./jdownloader2 { };
+        kde-scratchpad = callPackage ./kde-scratchpad { src = inputs.kde-scratchpad; };
         mknix = callPackage ./mknix { };
         mkshellnix = callPackage ./mkshellnix { };
         mktouch = callPackage ./mktouch { };

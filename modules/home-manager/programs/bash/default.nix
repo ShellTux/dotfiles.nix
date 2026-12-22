@@ -62,11 +62,6 @@ in
         "autocd"
       ];
       initExtra = concatStringsSep "\n" [
-        ''
-          set -o vi
-          bind -m vi-insert '"\C-x\C-e": edit-and-execute-command'
-          bind -m vi-command '"\C-x\C-e": edit-and-execute-command'
-        ''
         (readFile ./prompt-command)
         fastfetch
       ];

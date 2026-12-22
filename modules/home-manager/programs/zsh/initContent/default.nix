@@ -43,12 +43,7 @@ in
         ''
           autoload -Uz edit-command-line
           zle -N edit-command-line
-
-          bindkey -v
-          KEYTIMEOUT=10
-          bindkey -M viins '^x^e' edit-command-line
-          bindkey -M vicmd '^x^e' edit-command-line
-          bindkey -M vicmd 'v' edit-command-line
+          bindkey '^x^e' edit-command-line
         ''
       ];
     };

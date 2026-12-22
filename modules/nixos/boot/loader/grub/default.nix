@@ -27,6 +27,7 @@ in
   config = mkIf cfg.enable {
     boot.loader.grub = {
       devices = mkDefault [ "nodev" ];
+      default = mkDefault "saved";
       extraEntries = concatStrings [
         (readFile ./40_custom)
       ];

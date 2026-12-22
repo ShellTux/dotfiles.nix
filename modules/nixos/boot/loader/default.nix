@@ -1,11 +1,12 @@
 {
   config,
   lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib) mkOption mkIf types;
+  inherit (lib'.flake) mkDefaultRecursive;
 
   cfg = config.boot.loader;
 in
@@ -17,14 +18,14 @@ in
   options.boot.loader = {
     disableModule = mkOption {
       description = "Whether to disable this module configuration";
-      type = bool;
+      type = types.bool;
       default = false;
     };
   };
 
   config = mkIf (!cfg.disableModule) {
-    boot.loader = {
-      timeout = mkDefault 3;
+    boot.loader = mkDefaultRecursive {
+      timeout = 10;
     };
   };
 }

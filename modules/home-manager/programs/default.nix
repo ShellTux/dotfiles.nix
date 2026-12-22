@@ -76,6 +76,7 @@ in
       ./nushell
       ./obs-studio
       ./oh-my-posh
+      ./pgcli
       ./pgtui
       ./rofi
       ./ssh

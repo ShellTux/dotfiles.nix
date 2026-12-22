@@ -37,7 +37,7 @@ live system configuration: a bad change can break a machine after deployment.
 | `lib/` | Custom library functions; exported as `self.lib.flake.<name>`. |
 | `modules/nixos/`, `modules/home-manager/` | Reusable option modules. |
 | `hosts/<name>/` | NixOS configurations (`default.nix`, `configuration.nix`, `hardware.nix`); optional `scratch.nix` is imported automatically. |
-| `homes/<name>/` | Home Manager configurations. |
+| `homes/<name>/` | Home Manager configurations; optional `scratch.nix` is imported automatically. |
 | `profiles/` | Cross-host feature bundles imported by hosts. |
 | `pkgs/` | Custom packages and shell utilities. |
 | `wrappers/` | `nix-wrapper-modules` wrapper definitions and flavours. |

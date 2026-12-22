@@ -7,6 +7,7 @@
   ...
 }:
 let
+  inherit (builtins) pathExists;
   inherit (lib) optional;
   inherit (inputs) nixpkgs;
   inherit (inputs.home-manager.lib) homeManagerConfiguration;
@@ -28,27 +29,37 @@ let
       ]
       ++ optional (self.overlays ? ${name}) self.overlays.${name}
       ++ extraOverlays;
+
+      scratch = ./${name}/scratch.nix;
     in
     withSystem system (
       { inputs', self', ... }:
       homeManagerConfiguration {
         pkgs = import nixpkgs { inherit system overlays; };
 
-        modules = extraModules ++ [
-          homeManagerModules.default
-          ({ config, ... }: { sops.age.keyFile = "${config.xdg.configHome}/sops/age/home-${name}.txt"; })
-          {
-            nixpkgs = {
-              inherit overlays;
+        modules =
+          extraModules
+          ++ [
+            homeManagerModules.default
+            (
+              { config, ... }:
+              {
+                sops.age.keyFile = "${config.xdg.configHome}/sops/age/home-${name}.txt";
+              }
+            )
+            {
+              nixpkgs = {
+                inherit overlays;
 
-              config.packageOverrides = _pkgs: {
-                small = import inputs.nixpkgs-small { inherit system overlays; };
-                stable = import inputs.nixpkgs-stable { inherit system overlays; };
+                config.packageOverrides = _pkgs: {
+                  small = import inputs.nixpkgs-small { inherit system overlays; };
+                  stable = import inputs.nixpkgs-stable { inherit system overlays; };
+                };
               };
-            };
-          }
-          path
-        ];
+            }
+            path
+          ]
+          ++ optional (pathExists scratch) scratch;
 
         extraSpecialArgs = {
           inherit

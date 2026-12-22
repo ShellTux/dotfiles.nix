@@ -50,6 +50,8 @@ let
             {
               sops.age.keyFile = "/var/lib/sops/age/host-${name}.txt";
 
+              networking.hostName = name;
+
               nixpkgs = {
                 inherit overlays;
 
@@ -57,6 +59,8 @@ let
                   small = import inputs.nixpkgs-small { inherit system overlays; };
                   stable = import inputs.nixpkgs-stable { inherit system overlays; };
                 };
+
+                hostPlatform = system;
               };
 
               home-manager = {
@@ -74,6 +78,7 @@ let
                     };
                   }
                 ];
+
                 extraSpecialArgs = {
                   inherit
                     inputs
@@ -85,11 +90,6 @@ let
                     ;
                 };
               };
-            }
-
-            {
-              networking.hostName = name;
-              nixpkgs.hostPlatform = system;
             }
 
             path

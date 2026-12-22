@@ -45,18 +45,17 @@ let
               { config, ... }:
               {
                 sops.age.keyFile = "${config.xdg.configHome}/sops/age/home-${name}.txt";
+
+                nixpkgs = {
+                  inherit overlays;
+
+                  config.packageOverrides = _pkgs: {
+                    small = import inputs.nixpkgs-small { inherit system overlays; };
+                    stable = import inputs.nixpkgs-stable { inherit system overlays; };
+                  };
+                };
               }
             )
-            {
-              nixpkgs = {
-                inherit overlays;
-
-                config.packageOverrides = _pkgs: {
-                  small = import inputs.nixpkgs-small { inherit system overlays; };
-                  stable = import inputs.nixpkgs-stable { inherit system overlays; };
-                };
-              };
-            }
             path
           ]
           ++ optional (pathExists scratch) scratch;

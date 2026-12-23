@@ -1,13 +1,11 @@
 {
   config,
   lib,
-  lib',
   ...
 }:
 let
   inherit (lib) mkIf mkOption;
   inherit (lib.types) bool;
-  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.fail2ban;
 in
@@ -40,6 +38,6 @@ in
       };
     };
 
-    programs.rust-motd.settings.service_status.Fail2Ban = serviceName config.systemd.services.fail2ban;
+    programs.rust-motd.settings.service_status.Fail2Ban = config.systemd.services.fail2ban.name;
   };
 }

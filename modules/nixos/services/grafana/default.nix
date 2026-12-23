@@ -14,7 +14,6 @@ let
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
-  inherit (lib'.flake.systemd) serviceName;
 
   # https://grafana.com/grafana/dashboards/1860
   node-exporter-full = pkgs.fetchurl {
@@ -152,7 +151,10 @@ in
       };
     };
 
-    programs.rust-motd.settings.service_status.Grafana = serviceName config.systemd.services.grafana;
+    programs.rust-motd.settings.service_status = {
+      Grafana = config.systemd.services.grafana.name;
+      "Prometheus Node Exporter" = config.systemd.services.prometheus-node-exporter.name;
+    };
 
     sops.secrets."grafana/secret-key" = {
       owner = "grafana";

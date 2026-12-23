@@ -21,7 +21,6 @@ let
     port
     ;
   inherit (lib'.flake.networking) mkSiteOptions;
-  inherit (lib'.flake.systemd) serviceName;
 
   defaultTarget = source: "/srv/jellyfin/${baseNameOf source}";
 
@@ -256,7 +255,7 @@ in
       # };
     };
 
-    programs.rust-motd.settings.service_status.Jellyfin = serviceName config.systemd.services.jellyfin;
+    programs.rust-motd.settings.service_status.Jellyfin = config.systemd.services.jellyfin.name;
   };
 
 }

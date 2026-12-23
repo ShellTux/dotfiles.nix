@@ -13,7 +13,6 @@ let
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
-  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.mealie;
 in
@@ -76,6 +75,6 @@ in
       };
     };
 
-    programs.rust-motd.settings.service_status.Mealie = serviceName config.systemd.services.mealie;
+    programs.rust-motd.settings.service_status.Mealie = config.systemd.services.mealie.name;
   };
 }

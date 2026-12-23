@@ -12,7 +12,6 @@ let
     ;
   inherit (lib.types) bool str port;
   inherit (lib'.flake.caddy) genVirtualHosts;
-  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.photoprism;
 in
@@ -56,7 +55,6 @@ in
       inherit (cfg) subdomain reverse-proxy;
     };
 
-    programs.rust-motd.settings.service_status.Photoprism =
-      serviceName config.systemd.services.photoprism;
+    programs.rust-motd.settings.service_status.Photoprism = config.systemd.services.photoprism.name;
   };
 }

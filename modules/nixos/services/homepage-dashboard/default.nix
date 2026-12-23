@@ -14,7 +14,6 @@ let
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
-  inherit (lib'.flake.systemd) serviceName;
   inherit (config.networking) fqdnOrHostName;
 
   cfg = config.services.homepage-dashboard;
@@ -131,7 +130,7 @@ in
     };
 
     programs.rust-motd.settings.service_status.Homepage =
-      serviceName config.systemd.services.homepage-dashboard;
+      config.systemd.services.homepage-dashboard.name;
 
     services = {
       authelia.instances."${fqdnOrHostName}".settings.access_control.rules = [

@@ -143,7 +143,7 @@ in
     };
 
     programs.rust-motd.settings.service_status = mapAttrs' (
-      _: { name, user, ... }: nameValuePair "Authelia ${name}" user
+      _: { name, user, ... }: nameValuePair "Authelia (${name})" user
     ) cfg.instances;
 
     sops.secrets = pipe config.services.authelia.instances [

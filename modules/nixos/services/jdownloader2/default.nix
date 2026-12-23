@@ -26,7 +26,6 @@ let
     pipe
     types
     ;
-  inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   renderFlag =
@@ -69,7 +68,7 @@ in
   options.services.jdownloader2 = {
     disableModule = mkOption {
       description = "Whether to disable this module configuration";
-      type = bool;
+      type = types.bool;
       default = false;
     };
 
@@ -237,7 +236,6 @@ in
     };
 
     systemd = {
-
       services.jdownloader2 = {
         description = "JDownloader 2 via Xpra";
 
@@ -314,5 +312,7 @@ in
       inherit (cfg) group;
       mode = "0400";
     };
+
+    programs.rust-motd.settings.service_status.Jdownloader2 = config.systemd.services.jdownloader2.name;
   };
 }

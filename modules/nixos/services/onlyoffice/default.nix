@@ -13,7 +13,6 @@ let
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
-  inherit (lib'.flake.systemd) serviceName;
 
   sops = {
     owner = "onlyoffice";
@@ -89,8 +88,7 @@ in
       };
     };
 
-    programs.rust-motd.settings.service_status.OnlyOffice =
-      serviceName config.systemd.services.onlyoffice;
+    programs.rust-motd.settings.service_status.OnlyOffice = config.systemd.services.onlyoffice.name;
 
     sops.secrets = {
       "services/onlyoffice/jwtSecretFile" = sops;

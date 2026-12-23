@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  lib',
   ...
 }:
 let
@@ -11,7 +10,6 @@ let
     mkDefault
     ;
   inherit (lib.types) bool;
-  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.prometheus;
 in
@@ -29,7 +27,6 @@ in
       listenAddress = mkDefault "127.0.0.1";
     };
 
-    programs.rust-motd.settings.service_status.Prometheus =
-      serviceName config.systemd.services.prometheus;
+    programs.rust-motd.settings.service_status.Prometheus = config.systemd.services.prometheus.name;
   };
 }

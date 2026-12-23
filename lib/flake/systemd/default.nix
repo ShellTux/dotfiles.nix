@@ -4,15 +4,10 @@ let
   inherit (lib)
     getExe
     pipe
-    removeSuffix
     splitString
     ;
 in
 {
-  # Takes an evaluated systemd service (e.g. `config.systemd.services.foo`)
-  # and returns its unit name without the `.service` suffix.
-  serviceName = service: removeSuffix ".service" service.name;
-
   mkRsyncBackupServiceAndTimer =
     {
       src,

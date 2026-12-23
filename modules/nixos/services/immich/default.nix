@@ -22,7 +22,6 @@ let
     types
     ;
   inherit (lib'.flake.networking) mkSiteOptions;
-  inherit (lib'.flake.systemd) serviceName;
 
   defaultTarget = source: "/srv/immich/${baseNameOf source}";
 
@@ -212,8 +211,8 @@ in
     };
 
     programs.rust-motd.settings.service_status = {
-      "Immich (Server)" = serviceName config.systemd.services.immich-server;
-      "Immich (Machine Learning)" = serviceName config.systemd.services.immich-machine-learning;
+      "Immich (Server)" = config.systemd.services.immich-server.name;
+      "Immich (Machine Learning)" = config.systemd.services.immich-machine-learning.name;
     };
 
     users.users.${cfg.user}.extraGroups =

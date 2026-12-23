@@ -14,7 +14,6 @@ let
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
-  inherit (lib'.flake.systemd) serviceName;
 
   rules."/api/" =
     pipe
@@ -56,8 +55,7 @@ in
       };
     };
 
-    programs.rust-motd.settings.service_status.Vaultwarden =
-      serviceName config.systemd.services.vaultwarden;
+    programs.rust-motd.settings.service_status.Vaultwarden = config.systemd.services.vaultwarden.name;
 
     services = {
       caddy = {

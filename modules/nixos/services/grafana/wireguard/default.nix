@@ -388,5 +388,8 @@ in
     systemd.tmpfiles.rules = [
       "L+ /var/lib/grafana/dashboards/wireguard.json - - - - ${wireguard-dashboard}"
     ];
+
+    programs.rust-motd.settings.service_status."Prometheus Wireguard Exporter" =
+      config.systemd.services.prometheus-wireguard-exporter.name;
   };
 }

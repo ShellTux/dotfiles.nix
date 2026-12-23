@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  lib',
   ...
 }:
 let
@@ -10,7 +9,6 @@ let
     mkOption
     types
     ;
-  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.duckdns;
 in
@@ -26,6 +24,9 @@ in
   config = mkIf (cfg.enable && !cfg.disableModule) {
     services.duckdns = { };
 
-    programs.rust-motd.settings.service_status.Duckdns = serviceName config.systemd.services.duckdns;
+    programs.rust-motd.settings.service_status = {
+      Duckdns = config.systemd.services.duckdns.name;
+      "Duckdns (timer)" = config.systemd.timers.duckdns.name;
+    };
   };
 }

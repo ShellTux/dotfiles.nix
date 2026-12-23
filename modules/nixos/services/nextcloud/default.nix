@@ -21,7 +21,6 @@ let
     types
     ;
   inherit (lib'.flake.networking) mkSiteOptions;
-  inherit (lib'.flake.systemd) serviceName;
 
   fpm = config.services.phpfpm.pools.nextcloud;
   webserver = config.services."${cfg.webserver}";
@@ -327,7 +326,7 @@ in
     };
 
     programs.rust-motd.settings.service_status.Nextcloud =
-      serviceName config.systemd.services.phpfpm-nextcloud;
+      config.systemd.services.phpfpm-nextcloud.name;
 
     nixpkgs.overlays = [
       (_final: _prev: {

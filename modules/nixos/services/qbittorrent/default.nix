@@ -18,7 +18,6 @@ let
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
-  inherit (lib'.flake.systemd) serviceName;
 
   caddyDownloadsPath = exposure: ''
     redir ${cfg.browser.path} ${cfg.browser.path}/ 308
@@ -158,8 +157,7 @@ in
       };
     };
 
-    programs.rust-motd.settings.service_status.Qbittorrent =
-      serviceName config.systemd.services.qbittorrent;
+    programs.rust-motd.settings.service_status.Qbittorrent = config.systemd.services.qbittorrent.name;
 
   };
 }

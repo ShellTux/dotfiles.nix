@@ -13,7 +13,6 @@ let
     ;
   inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
-  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.node-red;
 in
@@ -67,6 +66,6 @@ in
       };
     };
 
-    programs.rust-motd.settings.service_status.Node-RED = serviceName config.systemd.services.node-red;
+    programs.rust-motd.settings.service_status.Node-RED = config.systemd.services.node-red.name;
   };
 }

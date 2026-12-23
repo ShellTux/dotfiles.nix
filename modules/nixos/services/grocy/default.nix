@@ -28,7 +28,6 @@ let
     types
     ;
   inherit (lib'.flake.networking) mkSiteOptions;
-  inherit (lib'.flake.systemd) serviceName;
   inherit (config.networking) fqdnOrHostName localFqdn;
 
   cfg = config.services.grocy;
@@ -509,7 +508,7 @@ in
 
       programs.rust-motd.settings.service_status = mapAttrs' (
         name: instance:
-        nameValuePair instance.homepage.display (serviceName config.systemd.services."phpfpm-grocy-${name}")
+        nameValuePair instance.homepage.display config.systemd.services."phpfpm-grocy-${name}".name
       ) enabledInstances;
     })
   ];

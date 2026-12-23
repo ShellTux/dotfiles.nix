@@ -17,7 +17,6 @@ let
   inherit (lib.types) bool;
   inherit (lib'.flake) mkDefaultRecursive;
   inherit (lib'.flake.networking) mkSiteOptions;
-  inherit (lib'.flake.systemd) serviceName;
 
   bookstackService = config.systemd.services.phpfpm-bookstack;
 
@@ -204,6 +203,6 @@ in
         "services/bookstack/APP_KEY" = conf;
       };
 
-    programs.rust-motd.settings.service_status.BookStack = serviceName bookstackService;
+    programs.rust-motd.settings.service_status.BookStack = bookstackService.name;
   };
 }

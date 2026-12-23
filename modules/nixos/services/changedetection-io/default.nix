@@ -8,7 +8,6 @@ let
   inherit (lib) mkIf mkOption;
   inherit (lib.types) bool str port;
   inherit (lib'.flake.caddy) genVirtualHosts;
-  inherit (lib'.flake.systemd) serviceName;
 
   cfg = config.services.changedetection-io;
 in
@@ -49,6 +48,6 @@ in
     };
 
     programs.rust-motd.settings.service_status.ChangeDetectionIO =
-      serviceName config.systemd.services.changedetection-io;
+      config.systemd.services.changedetection-io.name;
   };
 }

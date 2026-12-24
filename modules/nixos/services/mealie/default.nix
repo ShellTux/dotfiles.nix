@@ -5,14 +5,27 @@
   ...
 }:
 let
-  inherit (builtins) elem;
+  inherit (builtins) concatStringsSep elem;
   inherit (lib)
-    mkOption
-    mkIf
     mkDefault
+    mkIf
+    mkOption
+    pipe
+    types
     ;
-  inherit (lib.types) bool;
   inherit (lib'.flake.networking) mkSiteOptions;
+
+  rules."/api/" =
+    pipe
+      [
+        911100
+        941160
+      ]
+      [
+        (map toString)
+        (map (id: "ctl:ruleRemoveById=${id}"))
+        (concatStringsSep ",")
+      ];
 
   cfg = config.services.mealie;
 in
@@ -20,7 +33,7 @@ in
   options.services.mealie = {
     disableModule = mkOption {
       description = "Whether to disable this module configuration";
-      type = bool;
+      type = types.bool;
       default = false;
     };
 
@@ -37,22 +50,40 @@ in
     };
 
     services = {
-      caddy.virtualHosts = mkIf (cfg.site.reverse-proxy == "caddy") {
-        "${cfg.site.fqdn}" = mkIf (elem "public" cfg.site.exposure) {
-          extraConfig = ''
-            import tls-public
-            import encoding
-            import coraza
-            import reverse-proxy 127.0.0.1:${toString cfg.port}
-          '';
-        };
+      caddy = {
+        snippets.coraza-mealie = mkDefault ''
+          coraza_waf {
+            load_owasp_crs
 
-        "${cfg.site.localFqdn}" = mkIf (elem "local" cfg.site.exposure) {
-          extraConfig = ''
-            import tls-local
-            import encoding
-            import reverse-proxy 127.0.0.1:${toString cfg.port}
-          '';
+            directives `
+              SecRule REQUEST_URI "@beginsWith /api/" "id:8000001,phase:1,pass,log,${rules."/api/"}"
+
+              Include @coraza.conf-recommended
+              Include @crs-setup.conf.example
+              Include @owasp_crs/*.conf
+
+              SecRuleEngine On
+            `
+          }
+        '';
+
+        virtualHosts = mkIf (cfg.site.reverse-proxy == "caddy") {
+          "${cfg.site.fqdn}" = mkIf (elem "public" cfg.site.exposure) {
+            extraConfig = ''
+              import tls-public
+              import encoding
+              import coraza-mealie
+              import reverse-proxy 127.0.0.1:${toString cfg.port}
+            '';
+          };
+
+          "${cfg.site.localFqdn}" = mkIf (elem "local" cfg.site.exposure) {
+            extraConfig = ''
+              import tls-local
+              import encoding
+              import reverse-proxy 127.0.0.1:${toString cfg.port}
+            '';
+          };
         };
       };
 

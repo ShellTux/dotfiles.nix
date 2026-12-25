@@ -126,6 +126,13 @@ in
             maxItems = 20;
           };
         };
+
+        it-tools = {
+          description = "Handy online tools";
+          display = "It Tools";
+          href = "https://it-tools.tech";
+          icon = "it-tools";
+        };
       };
     };
 

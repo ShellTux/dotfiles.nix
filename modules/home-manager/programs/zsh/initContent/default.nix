@@ -45,6 +45,11 @@ in
           zle -N edit-command-line
           bindkey '^x^e' edit-command-line
         ''
+        ''
+          mkcd() {
+            mkdir --parents -- "$1" && cd -- "$1"
+          }
+        ''
       ];
     };
 

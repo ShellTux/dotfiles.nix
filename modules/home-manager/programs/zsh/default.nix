@@ -1,15 +1,16 @@
 {
   config,
   lib,
+  lib',
   ...
 }:
 let
   inherit (lib)
-    mkOption
     mkIf
-    mkDefault
+    mkOption
+    types
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursive;
 
   cfg = config.programs.zsh;
 in
@@ -26,13 +27,13 @@ in
   options.programs.zsh = {
     disableModule = mkOption {
       description = "Whether to disable this module configuration";
-      type = bool;
+      type = types.bool;
       default = false;
     };
   };
 
   config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.zsh = mkDefault {
+    programs.zsh = mkDefaultRecursive {
       autocd = true;
       autosuggestion.enable = true;
       defaultKeymap = "emacs";

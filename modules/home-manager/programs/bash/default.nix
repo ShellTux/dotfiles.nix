@@ -63,6 +63,11 @@ in
       ];
       initExtra = concatStringsSep "\n" [
         (readFile ./prompt-command)
+        ''
+          mkcd() {
+            mkdir --parents -- "$1" && cd -- "$1"
+          }
+        ''
         fastfetch
       ];
     };

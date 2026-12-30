@@ -1,2 +1,2 @@
-*.crypt.* filter=git-crypt diff=git-crypt
+*.crypt.* filter=git-crypt diff=git-crypt merge=gitcrypt
 secrets.yaml merge=sops

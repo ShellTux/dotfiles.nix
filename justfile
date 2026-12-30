@@ -64,6 +64,10 @@ check:
 sops subcommand:
     {{ sops_cmd(subcommand) }}
 
+setup-merge-drivers:
+    git config merge.sops.driver 'scripts/sops-merge-driver.sh %O %A %B %P'
+    git config merge.gitcrypt.driver 'scripts/git-crypt-merge-driver.sh %O %A %B %P'
+
 gc:
     nix-collect-garbage --delete-older-than 7d
     nix-store --gc

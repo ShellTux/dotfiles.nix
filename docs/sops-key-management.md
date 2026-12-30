@@ -208,7 +208,125 @@ SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/admin.txt' just sops updatekeys
 `secrets.yaml`. Review the `.sops.yaml` diff first, since `-y` skips the
 confirmation prompt.
 
-## 10. Verify
+## 10. Resolve conflicts during merge or rebase
+
+A conflict in `secrets.yaml` can never be solved by editing the file: the
+markers would end up inside the ciphertext and the `sops` MAC would no longer
+match, so `sops decrypt` refuses the result. Always resolve on the decrypted
+side and re-encrypt.
+
+### With the merge driver (recommended)
+
+`.gitattributes` maps `secrets.yaml` to the `sops` merge driver, implemented
+in `scripts/sops-merge-driver.sh`. Register it once per clone:
+
+```sh
+just sops setup-merge-driver
+# = git config merge.sops.driver 'scripts/sops-merge-driver.sh %O %A %B %P'
+```
+
+Without this `git config`, git falls back to a textual merge and only puts
+useless markers inside the ciphertext (abort it with `git merge --abort` and
+register the driver first).
+
+The driver:
+
+1. decrypts the merge base, ours and theirs with the admin key;
+2. three-way merges the plain YAML with `git merge-file`;
+3. on a clean merge, re-encrypts the result with the recipients from
+   `.sops.yaml` and git finishes on its own;
+4. on a conflict, writes the plain text with conflict markers to
+   `.git/sops-conflicts/<path>` — outside the working tree, so it can never
+   be staged by accident — leaves our ciphertext in the working tree, and
+   exits non-zero, so git reports the path as conflicted (`UU`).
+
+To resolve:
+
+1. Edit `.git/sops-conflicts/hosts/ra/secrets.yaml` and remove the conflict
+   markers (keep one side's value, or merge the two by hand).
+2. Re-encrypt it over the working tree file (encryption needs no private
+   key):
+   ```sh
+   sops encrypt --filename-override hosts/ra/secrets.yaml \
+     .git/sops-conflicts/hosts/ra/secrets.yaml > hosts/ra/secrets.yaml
+   ```
+3. Check that it decrypts and the MAC is intact:
+   ```sh
+   SOPS_AGE_KEY_CMD='sudo cat /var/lib/sops/age/admin.txt' \
+     sops decrypt hosts/ra/secrets.yaml > /dev/null
+   ```
+4. Stage it and continue:
+   ```sh
+   git add hosts/ra/secrets.yaml
+   git rebase --continue   # or: git merge --continue / git commit
+   ```
+5. Shred the plaintext:
+   ```sh
+   shred -u .git/sops-conflicts/hosts/ra/secrets.yaml
+   ```
+
+Notes:
+
+- The decrypted copies in the driver's temp directory are overwritten with
+  `shred` and deleted when it exits (Ctrl-C and `kill` included). This is
+  best-effort: CoW filesystems, SSD wear-leveling, snapshots and backups may
+  still hold the old blocks.
+- The merge is a normal git line merge on decrypted YAML, so it conflicts
+  exactly where a plain-text merge would, for example when both sides change
+  adjacent keys. Everything else merges automatically.
+- During a rebase the sides are swapped: stage 2 (`ours`) is the branch you
+  rebase onto, stage 3 (`theirs`) is your own commit.
+- The driver needs the admin key to decrypt. If it cannot decrypt, it aborts
+  without touching the working tree: nothing is lost and nothing is merged
+  by accident.
+- If `.sops.yaml` changed in the same merge, resolve it first, then re-key
+  ([9. Re-key everything](#9-re-key-everything-after-any-sopsyaml-change)).
+- Never `git add` a decrypted `secrets.yaml`: the plaintext would land in
+  git history permanently, and `gitleaks` may not notice.
+
+### Without the driver
+
+Resolve by hand while the path is unmerged, with the key from
+[6. Editing secrets](#6-editing-secrets):
+
+1. Extract the three stages: stage 1 is the merge base, 2 ours, 3 theirs:
+   ```sh
+   git show :1:hosts/ra/secrets.yaml > /tmp/base.yaml
+   git show :2:hosts/ra/secrets.yaml > /tmp/ours.yaml
+   git show :3:hosts/ra/secrets.yaml > /tmp/theirs.yaml
+   ```
+2. Decrypt them (the `.yaml` extension tells sops the format):
+   ```sh
+   for f in base ours theirs; do
+     sops decrypt "/tmp/$f.yaml" > "/tmp/$f.plain.yaml"
+   done
+   ```
+3. Merge the plain text:
+   ```sh
+   cp /tmp/ours.plain.yaml /tmp/merged.yaml
+   git merge-file /tmp/merged.yaml /tmp/base.plain.yaml /tmp/theirs.plain.yaml
+   ```
+   A non-zero exit means conflict markers are now in `/tmp/merged.yaml`;
+   remove them by hand.
+4. Re-encrypt and stage:
+   ```sh
+   sops encrypt --filename-override hosts/ra/secrets.yaml \
+     /tmp/merged.yaml > hosts/ra/secrets.yaml
+   git add hosts/ra/secrets.yaml
+   ```
+5. Shred the plain text copies:
+   ```sh
+   shred -u /tmp/base.plain.yaml /tmp/ours.plain.yaml \
+     /tmp/theirs.plain.yaml /tmp/merged.yaml
+   rm -f /tmp/base.yaml /tmp/ours.yaml /tmp/theirs.yaml
+   ```
+
+Shortcut when one side's file is what you want: `git checkout --ours --
+hosts/ra/secrets.yaml` (or `--theirs`), then re-apply the other side's
+changes with `sops edit` ([6. Editing secrets](#6-editing-secrets)), using
+the decrypted other stage as the reference.
+
+## 11. Verify
 
 - Each secrets file has a `sops:` metadata block (it is encrypted).
 - `gitleaks` (pre-commit hook) passes.

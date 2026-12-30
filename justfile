@@ -29,6 +29,8 @@ home_cmd(command, profile, build-host, uri, extra) := if command == "repl" {
 
 sops_cmd(subcommand) := if subcommand == "updatekeys" {
     "git ls-files -z 'secrets.yaml' '**/secrets.yaml' | xargs -0 --no-run-if-empty --max-args=1 sops updatekeys -y"
+  } else if subcommand == "setup-merge-driver" {
+    "git config merge.sops.driver 'scripts/sops-merge-driver.sh %O %A %B %P'"
   } else {
     "echo 'Unknown sops subcommand: " + subcommand + "' >&2; exit 2"
   }

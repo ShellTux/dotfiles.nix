@@ -81,6 +81,7 @@ in
         ./rofi
         ./vim
         ./waybar
+        ./wezterm
         ./yazi
         ./yt-dlp
         ./zathura

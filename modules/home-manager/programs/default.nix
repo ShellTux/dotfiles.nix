@@ -88,7 +88,6 @@ in
       ./vesktop
       ./vim
       ./waybar
-      ./wezterm
       ./wofi
       ./xournalpp
       ./zsh

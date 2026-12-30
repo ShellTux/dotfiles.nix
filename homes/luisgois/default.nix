@@ -88,6 +88,7 @@
       kitty.enable = true;
       mpv.enable = true;
       vim.enable = true;
+      wezterm.enable = true;
       yazi.enable = true;
       yt-dlp.enable = true;
       zathura.enable = true;
@@ -123,7 +124,6 @@
     thunderbird.enable = true;
     tmux.enable = true;
     translate-shell.enable = true;
-    wezterm.enable = true;
     xournalpp.enable = true;
     zsh.enable = true;
   };

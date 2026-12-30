@@ -43,6 +43,7 @@ in
       ./kitty
       ./mpv
       ./vim
+      ./wezterm
       ./yazi
       ./yt-dlp
       ./zathura

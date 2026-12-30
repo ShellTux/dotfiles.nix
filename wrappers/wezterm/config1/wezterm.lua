@@ -1,4 +1,5 @@
 local wezterm = require 'wezterm'
+local nix_info = require 'nix-info'
 
 local action_callback = wezterm.action_callback
 local action = wezterm.action
@@ -18,7 +19,7 @@ local utils = {
   })
 }
 
-return {
+local config = {
   animation_fps = 60,
   check_for_updates = false,
   cursor_blink_ease_in = 'Linear',
@@ -29,7 +30,7 @@ return {
   default_ssh_auth_sock = os.getenv 'SSH_AUTH_SOCK',
   enable_wayland = true,
   hide_tab_bar_if_only_one_tab = true,
-  leader = { key = " ", mods = "CTRL", timeout_milliseconds = 1000 },
+  leader = nix_info({ key = " ", mods = "CTRL", timeout_milliseconds = 1000 }, 'leader'),
   max_fps = 120,
   mux_enable_ssh_agent = false,
   unix_domains = { { name = "unix" } },
@@ -231,3 +232,13 @@ return {
     },
   },
 }
+
+-- Apply the theme provided by the wrapper, if there is one.
+local theme = nix_info(nil, 'theme')
+if theme then
+  for key, value in pairs(theme) do
+    config[key] = value
+  end
+end
+
+return config

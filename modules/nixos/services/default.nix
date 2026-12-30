@@ -26,6 +26,7 @@
     ./grafana
     ./grocy
     ./guix
+    ./harmonia
     ./homepage-dashboard
     ./immich
     ./jdownloader2

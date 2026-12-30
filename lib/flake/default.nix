@@ -13,6 +13,8 @@ let
     value:
     if isDerivation value then
       value
+    else if value ? _type then
+      value
     else if isAttrs value then
       mapAttrs (_: mkDefaultRecursive) value
     else

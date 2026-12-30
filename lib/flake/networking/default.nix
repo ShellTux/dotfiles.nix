@@ -1,7 +1,13 @@
 { lib, ... }:
 let
-  inherit (builtins) elem;
-  inherit (lib) mkOption types;
+  inherit (builtins)
+    elem
+    fromJSON
+    head
+    match
+    tail
+    ;
+  inherit (lib) mkOption types pipe;
 in
 {
   mkSiteOptions =
@@ -92,4 +98,13 @@ in
         }
       );
     };
+
+  portFromAddress =
+    address:
+    pipe address [
+      (match "(\\[::\]|[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}):([0-9]+)")
+      tail
+      head
+      fromJSON
+    ];
 }

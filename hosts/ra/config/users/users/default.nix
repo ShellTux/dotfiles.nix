@@ -2,6 +2,7 @@
 {
   imports = [
     ./luisgois
+    ./nixbuilder
     ./public
   ];
 }

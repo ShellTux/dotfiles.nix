@@ -31,8 +31,9 @@ mkIf (config.flavour == "config1") {
     selection_foreground = "#000000";
     shell_integration = "no-rc";
     symbol_map = "U+e000-U+e00a,U+e0a0-U+e0a2,U+e0b0-U+e0b3,U+e0a3-U+e0a3,U+e0b4-U+e0c8,U+e0cc-U+e0d2,U+e0d4-U+e0d4,U+e0d6-U+e0d7,U+e5fa-U+e6b2,U+e700-U+e7c5,U+f000-U+f2e0,U+e200-U+e2a9,U+f400-U+f4a8,U+2665-U+2665,U+26A1-U+26A1,U+f27c-U+f27c,U+f300-U+f372,U+23fb-U+23fe,U+2b58-U+2b58,U+f0001-U+f0010,U+e300-U+e3eb Symbols Nerd Font";
+    tab_bar_filter = "session:~ or session:^$";
     tab_bar_style = "powerline";
-    tab_title_template = "{fmt.fg.red}{bell_symbol}{activity_symbol}{fmt.fg.tab}{tab.last_focused_progress_percent}{index}: {tab.active_wd.split('/')[-1]} ({tab.active_exe})";
+    tab_title_template = "{fmt.fg.red}{bell_symbol}{activity_symbol}{fmt.fg.tab}{tab.last_focused_progress_percent}{session_name + ': ' if session_name else ''}{index}: {tab.active_wd.split('/')[-1]} ({tab.active_exe})";
     update_check_interval = 0;
   };
 
@@ -51,12 +52,19 @@ mkIf (config.flavour == "config1") {
   runtimePkgs = [ pkgs.jetbrains-mono ];
 
   keybindings = {
-    "${leader}>c" = "new_tab";
-    "${leader}>shift+c" = "launch --type=tab --cwd=current";
+    "${leader}>c" = "new_tab_with_cwd";
+    "${leader}>shift+c" = "launch --type=tab --cwd=current --add-to-session=.";
     "${leader}>n" = "next_tab";
     "${leader}>p" = "previous_tab";
     "${leader}>," = "set_tab_title";
-    "shift+down" = "new_tab";
+
+    # Workspaces (sessions)
+    "${leader}>s" = "goto_session";
+    "${leader}>shift+s" = "save_as_session --use-foreground-process";
+    "${leader}>w" = "goto_session -1";
+    "${leader}>shift+w" = "close_session .";
+
+    "shift+down" = "new_tab_with_cwd";
     "shift+left" = "previous_tab";
     "shift+right" = "next_tab";
 

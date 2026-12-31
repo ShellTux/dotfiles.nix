@@ -155,8 +155,6 @@ in
           theming_customcss
           whiteboard
           ;
-
-        inherit (pkgs.extraNextcloudApps) shoppingList;
       };
 
     };

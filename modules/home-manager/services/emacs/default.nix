@@ -1,26 +1,17 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.emacs;
 in
 {
-  options.services.emacs = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.emacs = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.emacs = {
       client.enable = true;
       package = pkgs.emacs-pgtk;
       socketActivation.enable = true;

@@ -1,7 +1,10 @@
-{ config, lib, ... }:
+{
+  config,
+  lib',
+  ...
+}:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (config.home) homeDirectory;
 
   userDir = dir: "${homeDirectory}/${dir}";
@@ -27,15 +30,7 @@ let
   cfg = config.xdg.userDirs;
 in
 {
-  options.xdg.userDirs = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     xdg.userDirs = {
       inherit (userDirs.pt)
         desktop
@@ -49,9 +44,9 @@ in
         extraConfig
         ;
 
-      createDirectories = mkDefault true;
+      createDirectories = true;
 
-      setSessionVariables = mkDefault true;
+      setSessionVariables = true;
     };
   };
 }

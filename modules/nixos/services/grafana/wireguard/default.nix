@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
@@ -8,11 +9,11 @@ let
   inherit (builtins) toJSON toString;
   inherit (lib)
     mkEnableOption
-    mkIf
     mkOption
     pipe
     types
     ;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.grafana;
   wgCfg = cfg.wireguard;
@@ -355,7 +356,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && wgCfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services = {
       prometheus = {
         exporters.wireguard = {

@@ -6,7 +6,8 @@
   ...
 }:
 let
-  inherit (lib) mkIf mkDefault getExe;
+  inherit (lib) getExe;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.hyprland.lua) mkBinds;
 
   waybar = getExe cfg.bar.waybar;
@@ -15,7 +16,7 @@ let
   cfg = config.wayland.windowManager.hyprland;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule && cfg.bar.waybar != null) {
+  config = mkDefaultRecursiveIf (cfg.enable && cfg.bar.waybar != null) {
     wayland.windowManager.hyprland = {
       exec-once = [
         "${waybar}"
@@ -29,7 +30,7 @@ in
       };
     };
 
-    programs.hyprlock.enable = mkDefault true;
-    services.hypridle.enable = mkDefault true;
+    programs.hyprlock.enable = true;
+    services.hypridle.enable = true;
   };
 }

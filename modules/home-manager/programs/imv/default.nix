@@ -1,24 +1,15 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
 
   cfg = config.programs.imv;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  options.programs.imv = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) (mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.imv = {
       settings.options = {
         overlay = true;
@@ -39,5 +30,5 @@ in
         "image/webp" = imvDesktop;
         "image/svg+xml" = imvDesktop;
       };
-  });
+  };
 }

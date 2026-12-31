@@ -1,16 +1,16 @@
 {
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkDefault;
+  inherit (lib'.flake) mkDefaultRecursive;
 in
 {
-  nix.settings = {
-    experimental-features = mkDefault [
+  nix.settings = mkDefaultRecursive {
+    experimental-features = [
       "flakes"
       "nix-command"
     ];
-    auto-optimise-store = mkDefault true;
+    auto-optimise-store = true;
   };
 }

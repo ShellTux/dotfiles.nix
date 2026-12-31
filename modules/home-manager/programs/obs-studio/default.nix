@@ -1,26 +1,17 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.obs-studio;
 in
 {
-  options.programs.obs-studio = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.obs-studio = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.obs-studio = {
       plugins =
         let
           plugin = pkgs.obs-studio-plugins;

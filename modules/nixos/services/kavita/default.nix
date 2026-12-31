@@ -8,12 +8,11 @@ let
   inherit (builtins) elem isString length;
   inherit (lib)
     hasInfix
-    mkDefault
     mkIf
     mkOption
     types
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   defaultTarget = source: "/srv/kavita/${baseNameOf source}";
@@ -33,12 +32,6 @@ let
 in
 {
   options.services.kavita = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     site = mkSiteOptions {
       subdomain = "kavita";
       inherit (config.networking) fqdnOrHostName localFqdn;
@@ -107,11 +100,11 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.kavita = {
       settings.TokenKey = "@token_key@";
 
-      credentials.token_key = mkDefault config.sops.secrets."services/kavita/TokenKey".path;
+      credentials.token_key = config.sops.secrets."services/kavita/TokenKey".path;
     };
 
     services = {

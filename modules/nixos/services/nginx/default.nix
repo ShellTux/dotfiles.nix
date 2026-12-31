@@ -1,25 +1,16 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.nginx;
 in
 {
-  options.services.nginx = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.nginx = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.nginx = {
       recommendedGzipSettings = true;
       recommendedOptimisation = true;
     };

@@ -5,47 +5,39 @@
   ...
 }:
 let
-  inherit (lib) mkIf mkOption;
-  inherit (lib.types) bool str port;
-  inherit (lib'.flake.caddy) genVirtualHosts;
+  inherit (lib) literalExpression mkOption types;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.changedetection-io;
 in
 {
   options.services.changedetection-io = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     subdomain = mkOption {
       description = "subdomain";
-      type = str;
+      type = types.str;
       default = "changedetection";
     };
 
     reverse-proxy.port = {
       external = mkOption {
         description = "Reverse Proxy external port";
-        type = port;
+        type = types.port;
         default = 9913;
       };
 
       internal = mkOption {
         description = "Reverse Proxy internal port";
-        type = port;
+        type = types.port;
         default = cfg.port;
+        defaultText = literalExpression "config.services.changedetection-io.port";
       };
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.changedetection-io = { };
 
-    services.caddy.virtualHosts = genVirtualHosts {
-      inherit (cfg) subdomain reverse-proxy;
-    };
+    # TODO: caddy virtualHosts, homepage-dashboard template
 
     programs.rust-motd.settings.service_status.ChangeDetectionIO =
       config.systemd.services.changedetection-io.name;

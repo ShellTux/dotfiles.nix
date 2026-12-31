@@ -1,24 +1,14 @@
 {
-  config,
   lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkForce;
-  inherit (lib.types) bool;
-
-  cfg = config.systemd;
+  inherit (lib) mkForce;
+  inherit (lib'.flake) mkDefaultRecursive;
 in
 {
-  options.systemd = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (!cfg.disableModule) {
+  config = mkDefaultRecursive {
     # https://github.com/NixOS/nixpkgs/security/advisories/GHSA-m7pq-h9p4-8rr4
     systemd.shutdownRamfs.enable = mkForce false;
   };

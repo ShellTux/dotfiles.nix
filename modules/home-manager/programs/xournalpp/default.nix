@@ -1,16 +1,15 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (lib)
-    mkOption
-    mkIf
     mkEnableOption
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.xournalpp;
 in
@@ -18,14 +17,9 @@ in
   options.programs.xournalpp = {
     enable = mkEnableOption "Whether to install xournalpp";
 
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     home.packages = [
       (pkgs.texliveSmall.withPackages (ps: [
         ps.scheme-basic

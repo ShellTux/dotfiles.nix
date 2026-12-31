@@ -1,25 +1,16 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.thunderbird;
 in
 {
-  options.programs.thunderbird = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.thunderbird = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.thunderbird = {
       profiles.default = {
         isDefault = true;
 

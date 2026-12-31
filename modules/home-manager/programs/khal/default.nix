@@ -1,25 +1,16 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
 
   cfg = config.programs.khal;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  options.programs.khal = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.khal = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.khal = {
       settings = {
         default = {
           default_event_duration = "30m";

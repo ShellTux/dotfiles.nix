@@ -12,16 +12,9 @@ let
     match
     sort
     ;
-  inherit (lib)
-    flatten
-    mkIf
-    mkOption
-    pipe
-    toIntBase10
-    ;
+  inherit (lib) flatten pipe toIntBase10;
   inherit (lib.lists) unique;
-  inherit (lib.types) bool attrs;
-  inherit (lib'.flake.caddy) mkProxiesOption;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   caddyPorts = pipe cfg.virtualHosts [
     attrNames
@@ -33,6 +26,11 @@ let
     (sort lessThan)
   ];
 
+  sopsConfig = {
+    owner = cfg.user;
+    restartUnits = [ config.systemd.services.caddy.name ];
+  };
+
   cfg = config.services.caddy;
 in
 {
@@ -40,26 +38,7 @@ in
     ./snippets
   ];
 
-  options.services.caddy = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
-    secrets.options = mkOption {
-      internal = true;
-      type = attrs;
-      default = {
-        owner = cfg.user;
-        restartUnits = [ "caddy.service" ];
-      };
-    };
-
-    proxies = mkProxiesOption { inherit (config.networking) naming; };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.caddy = {
       package = pkgs.caddy.withPlugins {
         plugins = [
@@ -84,9 +63,9 @@ in
     programs.rust-motd.settings.service_status.Caddy = config.systemd.services.caddy.name;
 
     sops.secrets = {
-      "tls/crt" = cfg.secrets.options;
-      "tls/key" = cfg.secrets.options;
-      "services/caddy/environmentFile" = cfg.secrets.options;
+      "tls/crt" = sopsConfig;
+      "tls/key" = sopsConfig;
+      "services/caddy/environmentFile" = sopsConfig;
     };
   };
 }

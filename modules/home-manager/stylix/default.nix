@@ -1,40 +1,29 @@
 {
   config,
-  lib,
   lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
-  inherit (lib'.flake) mkDefaultRecursive;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   base16Scheme = colorscheme: "${pkgs.base16-schemes}/share/themes/${colorscheme}.yaml";
 
   cfg = config.stylix;
 in
 {
-  options.stylix = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     stylix = {
       base16Scheme = base16Scheme "catppuccin-mocha";
       polarity = "dark";
       imageScalingMode = "stretch";
 
       fonts = {
-        monospace = mkDefault {
+        monospace = {
           package = pkgs.jetbrains-mono;
           name = "JetBrains Mono";
         };
-        sansSerif = mkDefault {
+        sansSerif = {
           package = pkgs.nerd-fonts.jetbrains-mono;
           name = "JetBrainsMono Nerd Font Propo";
         };
@@ -70,7 +59,7 @@ in
         terminal = 0.85;
       };
 
-      targets = mkDefaultRecursive {
+      targets = {
         kde.enable = false;
         nixvim.enable = false;
         # Plasma manages Qt styling; Kvantum overrides break plasmashell/kwin

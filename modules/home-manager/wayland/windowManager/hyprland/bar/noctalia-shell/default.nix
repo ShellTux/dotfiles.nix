@@ -6,7 +6,8 @@
   ...
 }:
 let
-  inherit (lib) mkIf mkDefault getExe;
+  inherit (lib) getExe;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.hyprland.lua) mkBinds;
 
   noctalia = getExe cfg.bar.noctalia;
@@ -15,7 +16,7 @@ let
   cfg = config.wayland.windowManager.hyprland;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule && cfg.bar.noctalia != null) {
+  config = mkDefaultRecursiveIf (cfg.enable && cfg.bar.noctalia != null) {
     wayland.windowManager.hyprland = {
       exec-once = [ "${noctalia}" ];
 
@@ -31,7 +32,7 @@ in
       };
     };
 
-    programs.hyprlock.enable = mkDefault false;
-    services.hypridle.enable = mkDefault false;
+    programs.hyprlock.enable = false;
+    services.hypridle.enable = false;
   };
 }

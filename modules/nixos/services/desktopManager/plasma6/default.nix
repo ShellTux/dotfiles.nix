@@ -1,26 +1,21 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool listOf package;
+  inherit (lib) mkOption types;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.desktopManager.plasma6;
 in
 {
   options.services.desktopManager.plasma6 = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     installPackages = mkOption rec {
       description = "Useful packages to install along side with plasma6";
-      type = listOf package;
+      type = types.listOf types.package;
       default = [
         # KDE Utilities
         pkgs.kdePackages.discover # Optional: Software center for Flatpaks/firmware updates
@@ -47,7 +42,7 @@ in
 
     excludePackages = mkOption {
       description = "Useful packages to install along side with plasma6";
-      type = listOf package;
+      type = types.listOf types.package;
       default = [ ];
       example = [
         pkgs.kdePackages.plasma-browser-integration
@@ -57,14 +52,11 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.desktopManager.plasma6 = { };
 
     services = {
-      displayManager = {
-        plasma-login-manager.enable = mkDefault true;
-        # sddm.enable = mkDefault true;
-      };
+      displayManager.plasma-login-manager.enable = true;
     };
 
     environment = {

@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
@@ -10,35 +11,28 @@ let
     getExe
     getExe'
     mapAttrs'
-    mkDefault
-    mkIf
     mkOption
     nameValuePair
+    types
     ;
-  inherit (lib.types)
-    attrsOf
-    bool
-    str
-    submodule
-    package
-    ;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   jobOptions = { name, ... }: {
     options = {
       watchPath = mkOption {
-        type = str;
+        type = types.str;
         example = "/Jellyfin";
         description = "The directory containing files to hash.";
       };
 
       databasePath = mkOption {
-        type = str;
+        type = types.str;
         default = "/var/lib/cksfv/${name}.sfv";
         description = "Where to save this specific CRC32 database file.";
       };
 
       interval = mkOption {
-        type = str;
+        type = types.str;
         default = "daily";
         example = "weekly";
         description = "How often to run this specific check (systemd Calendar expression).";
@@ -55,33 +49,28 @@ in
 {
   options.services.cksfv = {
     enable = mkOption {
-      type = bool;
+      type = types.bool;
       internal = true;
       description = "cksfv media integrity daemon";
       default = length (attrNames cfg.jobs) > 0;
-    };
-
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
+      defaultText = lib.literalExpression "true if any job is defined";
     };
 
     package = mkOption {
-      type = package;
+      type = types.package;
       default = pkgs.cksfv;
       description = "The cksfv package to use.";
     };
 
     jobs = mkOption {
-      type = attrsOf (submodule jobOptions);
+      type = types.attrsOf (types.submodule jobOptions);
       default = { };
       description = "Declarative cksfv monitoring jobs.";
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.cksfv = mkDefault { };
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.cksfv = { };
 
     environment.systemPackages = [ pkgs.cksfv ];
 

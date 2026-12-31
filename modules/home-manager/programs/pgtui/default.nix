@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
@@ -8,11 +9,11 @@ let
   inherit (builtins) map concatStringsSep;
   inherit (lib)
     mkEnableOption
-    mkIf
     mkOption
     pipe
     types
     ;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   dbs = pipe cfg.dbs [
     (map (db: " \"${db}\","))
@@ -24,12 +25,6 @@ in
 {
   options.programs.pgtui = {
     enable = mkEnableOption "Whether to enable this program";
-
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = types.bool;
-      default = false;
-    };
 
     package = mkOption {
       description = "Which package of pgtui to use.";
@@ -45,7 +40,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     home.packages = [ cfg.package ];
 
     xdg.configFile."pgtui/config.toml".text = ''

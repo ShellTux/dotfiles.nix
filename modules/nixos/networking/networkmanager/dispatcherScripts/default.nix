@@ -1,22 +1,25 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (builtins) readFile;
-  inherit (lib) mkIf mkDefault;
+  inherit (pkgs) callPackage;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.networking.networkmanager;
-  packages = pkgs // {
-    inherit readFile;
-  };
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    networking.networkmanager.dispatcherScripts = mkDefault [
-      (import ./09-timezone.nix packages)
-    ];
+  config = mkDefaultRecursiveIf cfg.enable {
+    networking.networkmanager.dispatcherScripts =
+      map
+        (script: {
+          source = callPackage script { };
+          type = "basic";
+        })
+        [
+          ./09-timezone
+        ];
   };
 }

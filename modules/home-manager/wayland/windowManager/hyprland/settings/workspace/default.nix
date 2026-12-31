@@ -1,11 +1,11 @@
-{ config, lib, ... }:
+{ config, lib', ... }:
 let
-  inherit (lib) mkIf;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.wayland.windowManager.hyprland;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     wayland.windowManager.hyprland.settings.workspace_rule = [
       {
         workspace = "10";

@@ -9,17 +9,8 @@ let
   inherit (types) attrs;
 in
 {
-  flake.nixosModules.default = {
+  flake.nixosModules.custom = {
     imports = [
-      inputs.disko.nixosModules.disko
-      inputs.home-manager.nixosModules.home-manager
-      inputs.nix-index-database.nixosModules.nix-index
-      inputs.nixvim.nixosModules.nixvim
-      inputs.nur.modules.nixos.default
-      inputs.sops-nix.nixosModules.sops
-      inputs.stylix.nixosModules.stylix
-    ]
-    ++ [
       ./boot
       ./console
       ./documentation
@@ -33,6 +24,19 @@ in
       ./stylix
       ./systemd
       ./virtualisation
+    ];
+  };
+
+  flake.nixosModules.default = {
+    imports = [
+      inputs.disko.nixosModules.disko
+      inputs.home-manager.nixosModules.home-manager
+      inputs.nix-index-database.nixosModules.nix-index
+      inputs.nixvim.nixosModules.nixvim
+      inputs.nur.modules.nixos.default
+      inputs.sops-nix.nixosModules.sops
+      inputs.stylix.nixosModules.stylix
+      self.nixosModules.custom
     ];
 
     options.inspect = {

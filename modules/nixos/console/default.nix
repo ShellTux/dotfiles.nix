@@ -1,28 +1,19 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.console;
 in
 {
-  options.console = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     console = {
-      font = mkDefault "ter-124b";
-      packages = mkDefault [
+      font = "ter-124b";
+      packages = [
         pkgs.terminus_font
       ];
     };

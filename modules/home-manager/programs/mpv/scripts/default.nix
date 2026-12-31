@@ -1,21 +1,21 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkIf mkDefault;
 
   cfg = config.programs.mpv;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.mpv.scripts =
       let
         inherit (pkgs) mpvScripts;
       in
-      mkDefault [
+      [
         mpvScripts.mpris
         mpvScripts.mpv-cheatsheet-ng
         mpvScripts.mpv-playlistmanager

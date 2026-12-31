@@ -1,33 +1,23 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (builtins) concatStringsSep;
   inherit (lib)
-    mkOption
-    mkIf
-    mkDefault
     getExe
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   bat = getExe pkgs.bat;
 
   cfg = config.programs.fzf;
 in
 {
-  options.programs.fzf = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.fzf = {
       enableZshIntegration = true;
       defaultCommand = "fd --type f --hidden --follow --exclude .git";
@@ -53,7 +43,7 @@ in
 
     home = {
       shellAliases = {
-        fzf = mkDefault ''fzf --preview "${bat} --color=always --style=numbers --line-range=:500 {}"'';
+        fzf = ''fzf --preview "${bat} --color=always --style=numbers --line-range=:500 {}"'';
         fzfs = concatStringsSep " " [
           "fzf"
           "--style=full"

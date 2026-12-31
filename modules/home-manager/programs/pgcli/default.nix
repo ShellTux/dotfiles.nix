@@ -1,26 +1,16 @@
 {
   config,
-  lib,
   lib',
   ...
 }:
 let
-  inherit (lib) mkIf mkOption types;
-  inherit (lib'.flake) mkDefaultRecursive;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.pgcli;
 in
 {
-  options.programs.pgcli = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = types.bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.pgcli = mkDefaultRecursive {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.pgcli = {
       settings.main = {
         auto_suggest = true;
         keyword_casing = "upper";

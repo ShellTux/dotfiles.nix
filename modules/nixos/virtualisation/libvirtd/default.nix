@@ -1,35 +1,19 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.virtualisation.libvirtd;
 in
 {
-  options.virtualisation.libvirtd = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    virtualisation.libvirtd = mkDefault {
-      qemu = {
-        package = pkgs.qemu_kvm;
-        runAsRoot = true;
-        swtpm.enable = true;
-        ovmf = {
-          enable = true;
-          packages = [ pkgs.OVMF.fd ];
-        };
-      };
+  config = mkDefaultRecursiveIf cfg.enable {
+    virtualisation.libvirtd.qemu = {
+      package = pkgs.qemu_kvm;
+      swtpm.enable = true;
     };
   };
 }

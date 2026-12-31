@@ -7,13 +7,8 @@
 }:
 let
   inherit (builtins) elem;
-  inherit (lib)
-    mkForce
-    mkIf
-    mkOption
-    types
-    ;
-  inherit (lib'.flake) mkDefaultRecursive;
+  inherit (lib) mkForce mkIf;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions portFromAddress;
 
   harmoniaDashboard = pkgs.fetchurl {
@@ -27,12 +22,6 @@ let
 in
 {
   options.services.harmonia = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = types.bool;
-      default = false;
-    };
-
     site = mkSiteOptions {
       subdomain = "cache";
       inherit (config.networking) fqdnOrHostName localFqdn;
@@ -40,8 +29,8 @@ in
     };
   };
 
-  config = mkIf (cfg.cache.enable && !cfg.disableModule) {
-    services.harmonia = mkDefaultRecursive {
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.harmonia = {
       cache = {
         settings.bind = mkForce "127.0.0.1:62866";
         signKeyPaths = [ config.sops.secrets."services/harmonia/priv-key".path ];

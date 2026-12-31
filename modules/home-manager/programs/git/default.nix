@@ -3,25 +3,17 @@
   config,
   system,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf;
-  inherit (lib.types) bool;
 
   cfg = config.programs.git;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  options.programs.git = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.git.settings = {
       branch.sort = "-committerdate";
       column.ui = "auto";

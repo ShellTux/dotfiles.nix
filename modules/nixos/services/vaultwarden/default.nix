@@ -6,13 +6,8 @@
 }:
 let
   inherit (builtins) elem concatStringsSep;
-  inherit (lib)
-    mkDefault
-    mkIf
-    mkOption
-    pipe
-    ;
-  inherit (lib.types) bool;
+  inherit (lib) mkIf pipe;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   rules."/api/" =
@@ -32,12 +27,6 @@ let
 in
 {
   options.services.vaultwarden = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     site = mkSiteOptions {
       subdomain = "vaultwarden";
       inherit (config.networking) fqdnOrHostName localFqdn;
@@ -45,7 +34,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.vaultwarden = {
       backupDir = "/var/backup/vaultwarden";
       config = {
@@ -59,7 +48,7 @@ in
 
     services = {
       caddy = {
-        snippets.coraza-vaultwarden = mkDefault ''
+        snippets.coraza-vaultwarden = ''
           coraza_waf {
             load_owasp_crs
 

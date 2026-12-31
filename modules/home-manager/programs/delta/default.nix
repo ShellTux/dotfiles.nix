@@ -1,21 +1,16 @@
-{ config, lib, ... }:
+{
+  config,
+  lib',
+  ...
+}:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
 
   cfg = config.programs.delta;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  options.programs.delta = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.delta = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.delta = {
       enableGitIntegration = true;
 
       options = {

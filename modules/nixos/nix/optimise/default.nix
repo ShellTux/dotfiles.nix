@@ -1,23 +1,14 @@
 {
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkOption mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursive;
 in
 {
-  options.nix.optimise = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config.nix.optimise = {
-    automatic = mkDefault true;
-    dates = mkDefault [
+  config.nix.optimise = mkDefaultRecursive {
+    automatic = true;
+    dates = [
       "12:00"
       "00:00"
     ];

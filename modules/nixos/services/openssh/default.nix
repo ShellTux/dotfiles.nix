@@ -1,43 +1,31 @@
 {
   config,
   lib,
+  lib',
   ...
 }:
 let
   inherit (builtins) filter map head;
-  inherit (lib)
-    mkOption
-    mkIf
-    mkDefault
-    pipe
-    ;
-  inherit (lib.types) bool;
+  inherit (lib) pipe;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.openssh;
 in
 {
-  options.services.openssh = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.openssh = {
       startWhenNeeded = true;
       ports = [ 22 ];
 
       settings = {
-        AllowUsers = mkDefault null;
-        MaxAuthTries = mkDefault 3;
-        PasswordAuthentication = mkDefault false;
-        PermitRootLogin = mkDefault "no";
-        PerSourcePenalties = mkDefault "crash:3600s authfail:3600s max:86400s";
-        PrintMotd = mkDefault true;
-        PubkeyAuthentication = mkDefault "yes";
-        X11Forwarding = mkDefault false;
+        AllowUsers = null;
+        MaxAuthTries = 3;
+        PasswordAuthentication = false;
+        PermitRootLogin = "no";
+        PerSourcePenalties = "crash:3600s authfail:3600s max:86400s";
+        PrintMotd = true;
+        PubkeyAuthentication = "yes";
+        X11Forwarding = false;
       };
     };
 

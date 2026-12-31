@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
@@ -10,18 +11,13 @@ let
     escapeShellArg
     getExe
     getExe'
+    literalExpression
     mkEnableOption
-    mkIf
     mkOption
     pipe
+    types
     ;
-  inherit (lib.types)
-    bool
-    enum
-    listOf
-    package
-    str
-    ;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   ipset = getExe pkgs.ipset;
   iptables = getExe pkgs.iptables;
@@ -36,14 +32,9 @@ in
   options.services.geoip-blocking = {
     enable = mkEnableOption "GeoIP firewall";
 
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     mode = mkOption {
-      type = enum [
+      description = "Whether to allow or deny traffic from the listed countries.";
+      type = types.enum [
         "allow"
         "deny"
       ];
@@ -52,18 +43,20 @@ in
     };
 
     countries = mkOption {
-      type = listOf (enum [
-        "PT"
-        "ES"
-        "FR"
-        "DE"
-        "GB"
-        "IT"
-        "NL"
-        "BE"
-        "US"
-        "CA"
-      ]);
+      type = types.listOf (
+        types.enum [
+          "PT"
+          "ES"
+          "FR"
+          "DE"
+          "GB"
+          "IT"
+          "NL"
+          "BE"
+          "US"
+          "CA"
+        ]
+      );
 
       default = [ ];
 
@@ -73,27 +66,30 @@ in
     };
 
     updateInterval = mkOption {
-      type = str;
+      description = "How often to update the country IP lists, as a systemd calendar expression.";
+      type = types.str;
       default = "daily";
       example = "hourly";
     };
 
     ipsetName = mkOption {
-      type = str;
+      description = "Name of the ipset holding the country IP ranges.";
+      type = types.str;
       default = "geoip-countries";
     };
 
     countriesFile = mkOption {
       internal = true;
-      type = package;
+      type = types.package;
       default = pipe cfg.countries [
         (concatStringsSep "\n")
         (pkgs.writeText "geoip-blocking.countries.txt")
       ];
+      defaultText = literalExpression "file listing the configured countries";
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.geoip-blocking = { };
 
     environment.systemPackages = [

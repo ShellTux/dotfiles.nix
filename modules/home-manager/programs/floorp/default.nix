@@ -1,13 +1,12 @@
 {
   inputs',
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (config.home) username;
 
   fa = inputs'.firefox-addons.packages;
@@ -15,17 +14,9 @@ let
   cfg = config.programs.floorp;
 in
 {
-  options.programs.floorp = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
   config = {
-    programs.floorp = mkIf (cfg.enable && !cfg.disableModule) {
-      languagePacks = mkDefault [
+    programs.floorp = mkDefaultRecursiveIf cfg.enable {
+      languagePacks = [
         "pt-PT"
         "en-US"
       ];

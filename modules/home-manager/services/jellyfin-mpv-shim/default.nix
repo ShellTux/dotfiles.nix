@@ -1,29 +1,18 @@
 {
   config,
-  lib,
   lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
-  inherit (lib'.flake) mkDefaultRecursive;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.jellyfin-mpv-shim;
 in
 {
-  options.services.jellyfin-mpv-shim = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.jellyfin-mpv-shim = {
-      settings = mkDefaultRecursive {
+      settings = {
         allow_transcode_to_h265 = false;
         always_transcode = false;
         audio_output = "hdmi";
@@ -36,7 +25,7 @@ in
         scroll_wheel_pixels = 20;
       };
 
-      mpvConfig = mkDefault config.programs.mpv.config;
+      mpvConfig = config.programs.mpv.config;
     };
 
     home.packages = [ pkgs.jellyfin-mpv-shim ];

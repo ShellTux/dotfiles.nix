@@ -1,26 +1,17 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.boot.plymouth;
 in
 {
-  options.boot.plymouth = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    boot.plymouth = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    boot.plymouth = {
       theme = "bgrt";
       themePackages = [
         pkgs.nixos-bgrt-plymouth

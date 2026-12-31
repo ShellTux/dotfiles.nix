@@ -1,28 +1,19 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (builtins) readFile;
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.vim;
 in
 {
-  options.programs.vim = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.vim = {
-      settings = mkDefault {
+      settings = {
         background = "dark";
         expandtab = true;
         ignorecase = true;

@@ -1,32 +1,20 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib)
-    mkOption
-    mkIf
-    mkDefault
-    mapAttrsToList
-    ;
-  inherit (lib.types) bool;
+  inherit (lib) mapAttrsToList;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   base16Scheme = colorscheme: "${pkgs.base16-schemes}/share/themes/${colorscheme}.yaml";
 
   cfg = config.stylix;
 in
 {
-  options.stylix = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     assertions =
       let
         message = target: ''
@@ -47,7 +35,7 @@ in
         message = message "home-manager user ${name}:";
       }) hmUsers;
 
-    stylix = mkDefault {
+    stylix = {
       base16Scheme = base16Scheme "catppuccin-mocha";
 
       homeManagerIntegration = {

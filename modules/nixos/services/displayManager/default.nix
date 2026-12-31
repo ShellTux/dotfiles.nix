@@ -1,13 +1,12 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf;
-  inherit (lib.types) bool;
   inherit (pkgs.nixos-artwork) wallpapers;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   themes.sddm-lain-wired-theme = pkgs.callPackage ./sddm-lain-wired-theme.nix { };
   custom-elegant-sddm = pkgs.elegant-sddm.override {
@@ -17,15 +16,7 @@ let
   cfg = config.services.displayManager;
 in
 {
-  options.services.displayManager = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.displayManager = {
       sddm = {
         autoNumlock = true;
@@ -44,7 +35,7 @@ in
       custom-elegant-sddm
     ];
 
-    # To prevent getting stuck at shutdown
+    # NOTE: To prevent getting stuck at shutdown
     systemd.settings.Manager.DefaultTimeoutStopSec = "10s";
   };
 }

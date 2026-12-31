@@ -6,12 +6,8 @@
 }:
 let
   inherit (builtins) elem;
-  inherit (lib)
-    mkDefault
-    mkIf
-    mkOption
-    ;
-  inherit (lib.types) bool;
+  inherit (lib) mkDefault mkIf;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   sops = {
@@ -27,12 +23,6 @@ let
 in
 {
   options.services.onlyoffice = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     site = mkSiteOptions {
       subdomain = "onlyoffice";
       inherit (config.networking) fqdnOrHostName localFqdn;
@@ -40,10 +30,10 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.onlyoffice = {
-      jwtSecretFile = mkDefault config.sops.secrets."services/onlyoffice/jwtSecretFile".path;
-      securityNonceFile = mkDefault config.sops.secrets."services/onlyoffice/securityNonceFile".path;
+      jwtSecretFile = config.sops.secrets."services/onlyoffice/jwtSecretFile".path;
+      securityNonceFile = config.sops.secrets."services/onlyoffice/securityNonceFile".path;
     };
 
     services = {

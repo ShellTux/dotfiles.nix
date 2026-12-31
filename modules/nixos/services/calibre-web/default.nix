@@ -6,20 +6,14 @@
 }:
 let
   inherit (builtins) elem;
-  inherit (lib) mkDefault mkOption mkIf;
-  inherit (lib.types) bool;
+  inherit (lib) mkIf;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   cfg = config.services.calibre-web;
 in
 {
   options.services.calibre-web = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     site = mkSiteOptions {
       subdomain = "calibre";
       inherit (config.networking) fqdnOrHostName localFqdn;
@@ -27,9 +21,9 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.calibre-web = {
-      listen.ip = mkDefault "127.0.0.1";
+      listen.ip = "127.0.0.1";
     };
 
     services = {

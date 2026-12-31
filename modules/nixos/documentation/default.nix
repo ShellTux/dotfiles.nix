@@ -1,27 +1,18 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   inputs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.documentation;
 in
 {
-  options.documentation = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    documentation = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    documentation = {
       dev.enable = true;
       doc.enable = true;
       info.enable = true;
@@ -32,9 +23,18 @@ in
       };
       nixos = {
         enable = true;
-        # includeAllModules = true;
+        # Bare path modules would be treated as nixpkgs modules by the split docs build
         extraModules = [
-          inputs.self.nixosModules.default
+          {
+            imports = [
+              inputs.self.nixosModules.custom
+              inputs.disko.nixosModules.disko
+              inputs.home-manager.nixosModules.home-manager
+              inputs.nix-index-database.nixosModules.nix-index
+              inputs.nur.modules.nixos.default
+              inputs.sops-nix.nixosModules.sops
+            ];
+          }
         ];
       };
     };

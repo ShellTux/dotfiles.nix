@@ -1,21 +1,16 @@
-{ config, lib, ... }:
+{
+  config,
+  lib',
+  ...
+}:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.qt;
 in
 {
-  options.qt = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    qt = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    qt = {
       platformTheme = "qtct";
       style.name = "kvantum";
     };

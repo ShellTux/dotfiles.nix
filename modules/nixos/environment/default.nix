@@ -1,26 +1,14 @@
 {
-  config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
-
-  cfg = config.environment;
+  inherit (lib'.flake) mkDefaultRecursive;
 in
 {
-  options.environment = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (!cfg.disableModule) {
-    environment = mkDefault {
+  config = mkDefaultRecursive {
+    environment = {
       variables = {
         TERM = "screen-256color";
       };

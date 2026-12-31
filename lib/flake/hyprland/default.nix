@@ -96,10 +96,66 @@ let
     in
     "hl.${hlCall}(${args})";
 
+  mkVar = _var: { inherit _var; };
+
+  mkExecOnce =
+    program:
+    let
+      programs =
+        if isList program then
+          program
+        else if isString program then
+          [ program ]
+        else
+          throw "Error: program must be either string or list";
+
+      functionBody = pipe programs [
+        (map toLua)
+        (map (program: "hl.exec_cmd(${program})"))
+        (concatStringsSep "\n")
+      ];
+    in
+    mkLuaInline ''
+      function()
+          ${functionBody}
+      end
+    '';
+
+  mkBind =
+    args@{
+      keys,
+      opts ? { },
+      ...
+    }:
+    let
+      keysConcat =
+        if isList keys then
+          concatStringsSep " + " keys
+        else if isString keys then
+          keys
+        else
+          throw "Error: keys must be either list or string";
+    in
+    {
+      _args = [
+        keysConcat
+        (mkLuaInline (
+          toLuaCall (
+            removeAttrs args [
+              "keys"
+              "opts"
+            ]
+          )
+        ))
+      ]
+      ++ optional (opts != { }) (mkLuaInline (toLua opts));
+    };
+
+  mkOptsBind = opts: args: mkBind (args // { inherit opts; });
 in
 {
-  lua = rec {
-    mkVar = _var: { inherit _var; };
+  lua = {
+    inherit mkVar mkExecOnce mkBind;
 
     mkVars = mapAttrs (_name: mkVar);
 
@@ -125,29 +181,6 @@ in
       ];
     };
 
-    mkExecOnce =
-      program:
-      let
-        programs =
-          if isList program then
-            program
-          else if isString program then
-            [ program ]
-          else
-            throw "Error: program must be either string or list";
-
-        functionBody = pipe programs [
-          (map toLua)
-          (map (program: "hl.exec_cmd(${program})"))
-          (concatStringsSep "\n")
-        ];
-      in
-      mkLuaInline ''
-        function()
-            ${functionBody}
-        end
-      '';
-
     mkOnStart = cmds: {
       _args = [
         "hyprland.start"
@@ -166,38 +199,6 @@ in
         (map ({ name, value }: { keys = name; } // value))
         (map mkBind)
       ];
-
-    mkBind =
-      args@{
-        keys,
-        opts ? { },
-        ...
-      }:
-      let
-        keysConcat =
-          if isList keys then
-            concatStringsSep " + " keys
-          else if isString keys then
-            keys
-          else
-            throw "Error: keys must be either list or string";
-      in
-      {
-        _args = [
-          keysConcat
-          (mkLuaInline (
-            toLuaCall (
-              removeAttrs args [
-                "keys"
-                "opts"
-              ]
-            )
-          ))
-        ]
-        ++ optional (opts != { }) (mkLuaInline (toLua opts));
-      };
-
-    mkOptsBind = opts: args: mkBind (args // { inherit opts; });
 
     mkOptsBinds =
       opts: binds:

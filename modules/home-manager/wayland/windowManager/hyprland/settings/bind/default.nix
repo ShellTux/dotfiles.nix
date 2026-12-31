@@ -1,6 +1,7 @@
 {
   self',
   lib,
+  lib',
   config,
   pkgs,
   ...
@@ -25,7 +26,6 @@ let
     getExe
     getName
     mapAttrsToList
-    mkIf
     mkOption
     mod
     optionals
@@ -34,6 +34,7 @@ let
     types
     ;
   inherit (lib.generators) mkLuaInline;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (pkgs) callPackage;
 
   brightness = "${getExe self'.packages.brightness} --no-notification";
@@ -499,7 +500,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     wayland.windowManager.hyprland.settings.bind = projectBinds cfg.binds;
 
     wayland.windowManager.hyprland.settings.define_submap = {

@@ -19,13 +19,13 @@ let
   inherit (lib)
     flatten
     mapAttrs'
-    mkDefault
     mkIf
     mkOption
     nameValuePair
     pipe
+    types
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
   inherit (config.networking) fqdnOrHostName domain;
 
@@ -42,19 +42,14 @@ in
   options.services.authelia = {
     enabled = mkOption {
       internal = true;
-      type = bool;
+      type = types.bool;
       default = pipe cfg.instances [
         attrNames
         length
         (length: length > 0)
       ];
+      defaultText = lib.literalExpression "true if any instance is defined";
       description = "Internal value to access if there is more than 0 instances";
-    };
-
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
     };
 
     site = mkSiteOptions {
@@ -64,14 +59,15 @@ in
     };
   };
 
-  config = mkIf (!cfg.disableModule) {
+  # config = mkDefaultRecursiveIf cfg.enabled {
+  config = mkDefaultRecursiveIf true {
     services.authelia = {
       instances."${fqdnOrHostName}" =
         let
           name = cfg.instances."${fqdnOrHostName}".name;
         in
         mkIf (domain != null) {
-          enable = mkDefault true;
+          enable = true;
           settings = {
             theme = "auto";
             default_2fa_method = "totp";
@@ -114,7 +110,7 @@ in
     };
 
     services.caddy = {
-      snippets.authelia = mkDefault ''
+      snippets.authelia = ''
         forward_auth 127.0.0.1:${toString autheliaPort} {
           uri /api/authz/forward-auth
           {block}

@@ -1,35 +1,28 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkMergeDefaultRecursiveIf;
 
   cfg = config.hardware.graphics;
 in
 {
-  options.hardware.graphics = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
+  config = mkMergeDefaultRecursiveIf cfg.enable [
+    {
+      _case = config.hardware.cpu.brand == "intel";
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    hardware.graphics = {
-      extraPackages = mkIf (config.hardware.cpu.brand == "intel") [
-        pkgs.intel-media-driver # For Broadwell (2014) or newer processors. LIBVA_DRIVER_NAME=iHD
-        # pkgs.intel-ocl # Unfree
-        pkgs.intel-vaapi-driver # For older processors. LIBVA_DRIVER_NAME=i965
-      ];
+      hardware.graphics = {
+        extraPackages = [
+          pkgs.intel-media-driver # For Broadwell (2014) or newer processors. LIBVA_DRIVER_NAME=iHD
+          # pkgs.intel-ocl # Unfree
+          pkgs.intel-vaapi-driver # For older processors. LIBVA_DRIVER_NAME=i965
+        ];
 
-      extraPackages32 = mkIf (
-        config.hardware.cpu.brand == "intel" [ pkgs.pkgsi686Linux.intel-vaapi-driver ]
-      );
-    };
-  };
+        extraPackages32 = [ pkgs.pkgsi686Linux.intel-vaapi-driver ];
+      };
+    }
+  ];
 }

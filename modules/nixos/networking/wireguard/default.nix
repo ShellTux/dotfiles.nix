@@ -1,40 +1,28 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (builtins) attrNames attrValues map;
-  inherit (lib)
-    mkOption
-    mkIf
-    mkDefault
-    pipe
-    ;
-  inherit (lib.types) bool;
+  inherit (lib) pipe;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.networking.wireguard;
 in
 {
-  options.networking.wireguard = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     networking = {
       nat = {
         enable = true;
         enableIPv6 = true;
-        externalInterface = mkDefault "eth0";
+        externalInterface = "eth0";
         internalInterfaces = attrNames cfg.interfaces;
       };
 
-      firewall.allowedUDPPorts = pipe config.networking.wireguard.interfaces [
+      firewall.allowedUDPPorts = pipe cfg.interfaces [
         attrValues
         (map ({ listenPort, ... }: listenPort))
       ];

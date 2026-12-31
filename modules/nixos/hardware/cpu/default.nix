@@ -1,27 +1,18 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursive;
 
   cfg = config.hardware.cpu;
 in
 {
-  options.hardware.cpu = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (!cfg.disableModule) {
+  config = mkDefaultRecursive {
     hardware.cpu = {
-      amd.updateMicrocode = mkDefault (cfg.brand == "amd");
-      intel.updateMicrocode = mkDefault (cfg.brand == "intel");
+      amd.updateMicrocode = cfg.brand == "amd";
+      intel.updateMicrocode = cfg.brand == "intel";
     };
   };
 }

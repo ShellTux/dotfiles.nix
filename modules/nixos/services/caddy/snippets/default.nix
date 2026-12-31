@@ -1,15 +1,19 @@
-{ lib, config, ... }:
+{
+  lib,
+  lib',
+  config,
+  ...
+}:
 let
   inherit (builtins) concatStringsSep;
   inherit (lib)
     mapAttrsToList
-    mkDefault
-    mkIf
     mkOption
     pipe
     trim
     types
     ;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   inherit (config.networking) fqdnOrHostName;
   inherit (config.sops) secrets;
@@ -23,9 +27,9 @@ in
     default = { };
   };
 
-  config.services.caddy = mkIf (cfg.enable && !cfg.disableModule) {
+  config.services.caddy = mkDefaultRecursiveIf cfg.enable {
     snippets = {
-      blocked-html = mkDefault ''
+      blocked-html = ''
         body <<HTML
         <html>
             <p>
@@ -37,11 +41,11 @@ in
         HTML
       '';
 
-      encoding = mkDefault ''
+      encoding = ''
         encode zstd gzip
       '';
 
-      reverse-proxy = mkDefault ''
+      reverse-proxy = ''
         reverse_proxy {args[0]} {
             header_up X-Real-IP {remote_host}
             header_up X-Forwarded-For {remote_host}
@@ -50,13 +54,13 @@ in
         }
       '';
 
-      tls-local = mkDefault ''
+      tls-local = ''
         tls ${secrets."tls/crt".path} ${secrets."tls/key".path} {
             issuer internal
         }
       '';
 
-      tls-public = mkDefault ''
+      tls-public = ''
         tls {
             dns duckdns {$DUCKDNS_TOKEN} {
                 override_domain ${fqdnOrHostName}
@@ -64,7 +68,7 @@ in
         }
       '';
 
-      coraza = mkDefault ''
+      coraza = ''
         coraza_waf {
           load_owasp_crs
 

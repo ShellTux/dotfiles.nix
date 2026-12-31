@@ -1,25 +1,13 @@
 {
-  config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf;
-  inherit (lib.types) bool;
-
-  cfg = config.fonts;
+  inherit (lib'.flake) mkDefaultRecursive;
 in
 {
-  options.fonts = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (!cfg.disableModule) {
+  config = mkDefaultRecursive {
     fonts = {
       packages = [
         pkgs.font-awesome

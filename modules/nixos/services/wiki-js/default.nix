@@ -6,12 +6,8 @@
 }:
 let
   inherit (builtins) elem;
-  inherit (lib)
-    mkIf
-    mkOption
-    types
-    ;
-  inherit (lib'.flake) mkDefaultRecursive;
+  inherit (lib) mkIf;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   cfg = config.services.wiki-js;
@@ -20,12 +16,6 @@ let
 in
 {
   options.services.wiki-js = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = types.bool;
-      default = false;
-    };
-
     site = mkSiteOptions {
       subdomain = "wikijs";
       inherit (config.networking) fqdnOrHostName localFqdn;
@@ -33,8 +23,8 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.wiki-js = mkDefaultRecursive {
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.wiki-js = {
       settings = {
         bindIP = "127.0.0.1";
         port = 45226;

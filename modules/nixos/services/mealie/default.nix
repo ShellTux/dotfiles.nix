@@ -6,13 +6,8 @@
 }:
 let
   inherit (builtins) concatStringsSep elem;
-  inherit (lib)
-    mkDefault
-    mkIf
-    mkOption
-    pipe
-    types
-    ;
+  inherit (lib) mkDefault mkIf pipe;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   rules."/api/" =
@@ -31,12 +26,6 @@ let
 in
 {
   options.services.mealie = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = types.bool;
-      default = false;
-    };
-
     site = mkSiteOptions {
       subdomain = "mealie";
       inherit (config.networking) fqdnOrHostName localFqdn;
@@ -44,14 +33,14 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.mealie = {
       listenAddress = mkDefault "127.0.0.1";
     };
 
     services = {
       caddy = {
-        snippets.coraza-mealie = mkDefault ''
+        snippets.coraza-mealie = ''
           coraza_waf {
             load_owasp_crs
 

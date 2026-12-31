@@ -1,16 +1,18 @@
 {
   config,
   lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkIf mkMerge;
+  inherit (lib) mkMerge;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.zsh;
   zstyle = text: "zstyle ':completion:*' ${text}";
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.zsh.completionInit = mkMerge [
       (zstyle "menu select")
       (zstyle "completer _expand _complete _ignored _correct _approximate")

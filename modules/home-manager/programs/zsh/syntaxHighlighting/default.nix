@@ -1,15 +1,15 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkIf;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.zsh;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.zsh.syntaxHighlighting = {
       enable = true;
       highlighters = [

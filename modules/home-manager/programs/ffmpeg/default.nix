@@ -1,29 +1,23 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (lib)
     mkEnableOption
-    mkIf
     mkOption
     types
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.ffmpeg;
 in
 {
   options.programs.ffmpeg = {
     enable = mkEnableOption "Wether to enable ffmpeg";
-
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
 
     package = mkOption {
       type = types.package;
@@ -32,7 +26,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.ffmpeg = { };
 
     home = {

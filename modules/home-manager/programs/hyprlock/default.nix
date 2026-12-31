@@ -1,20 +1,17 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  lib',
+  ...
+}:
 let
-  inherit (lib) mkOption mkIf mkForce;
-  inherit (lib.types) bool;
+  inherit (lib) mkForce;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.hyprlock;
 in
 {
-  options.programs.hyprlock = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.hyprlock = {
       settings = {
         general = {

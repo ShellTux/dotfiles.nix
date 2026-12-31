@@ -1,21 +1,10 @@
-{ config, lib, ... }:
+{ lib', ... }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
-
-  cfg = config.accounts.email;
+  inherit (lib'.flake) mkDefaultRecursive;
 in
 {
-  options.accounts.email = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (!cfg.disableModule) {
-    accounts.email = mkDefault {
+  config = mkDefaultRecursive {
+    accounts.email = {
       maildirBasePath = "Mail";
     };
   };

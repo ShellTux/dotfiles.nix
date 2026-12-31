@@ -1,17 +1,15 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (lib)
-    mkOption
-    mkIf
-    mkDefault
     getExe
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   awk = getExe pkgs.gawk;
   bat = getExe pkgs.bat;
@@ -24,16 +22,8 @@ let
   cfg = config.programs.aerc;
 in
 {
-  options.programs.aerc = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.aerc = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.aerc = {
       extraConfig = {
         general.unsafe-accounts-conf = true;
         viewer.pager = "${less} -R";

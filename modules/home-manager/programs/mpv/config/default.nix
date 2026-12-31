@@ -1,16 +1,16 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkIf;
 
   cfg = config.programs.mpv;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
   config = {
-    programs.mpv = mkIf (cfg.enable && !cfg.disableModule) {
+    programs.mpv = mkDefaultRecursiveIf cfg.enable {
       config = {
         # Audio
         volume = 50;

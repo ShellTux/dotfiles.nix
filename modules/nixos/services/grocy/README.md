@@ -11,7 +11,6 @@ singleton config is never enabled:
   The module asserts this.
 - The module is active when at least one enabled
   `services.grocy.instances.<name>` exists.
-- `services.grocy.disableModule = true` turns the whole module off.
 - Per-instance users, PHP-FPM pools, config files, and Caddy vhosts are owned by
   this module.
 

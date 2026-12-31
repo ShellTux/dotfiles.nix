@@ -2,21 +2,19 @@
   config,
   lib,
   lib',
-  pkgs,
-  inputs,
+  inputs',
   ...
 }:
 let
   inherit (builtins) readFile;
   inherit (lib)
-    mkOption
-    mkEnableOption
-    mkIf
     getExe'
+    mkEnableOption
+    mkOption
+    types
     ;
-  inherit (lib.types) bool package;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.hyprland.lua) mkBinds;
-  inherit (pkgs.stdenv.hostPlatform) system;
 
   hypr-cfg = config.wayland.windowManager.hyprland;
   cfg = hypr-cfg.pyprland;
@@ -26,20 +24,14 @@ in
   options.wayland.windowManager.hyprland.pyprland = {
     enable = mkEnableOption "Wether to enable pyprland";
 
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     package = mkOption {
       description = "Which package of pyprland to use";
-      type = package;
-      default = inputs.pyprland.packages.${system}.default;
+      type = types.package;
+      default = inputs'.pyprland.packages.default;
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     assertions = [
       {
         assertion = hypr-cfg.enable == true;

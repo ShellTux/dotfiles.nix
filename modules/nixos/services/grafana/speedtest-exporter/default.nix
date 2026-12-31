@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
@@ -9,11 +10,11 @@ let
   inherit (lib)
     mkOption
     mkEnableOption
-    mkIf
     getExe
     types
     pipe
     ;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   systemd-script = getExe (pkgs.callPackage ./script { });
 
@@ -591,22 +592,25 @@ in
     enable = mkEnableOption "Whether to enable speedtest reports";
 
     intervalSeconds = mkOption {
+      description = "Seconds between speed tests.";
       type = types.int;
       default = 3600;
     };
 
     initialDelaySeconds = mkOption {
+      description = "Seconds to wait before the first speed test.";
       type = types.int;
       default = 30;
     };
 
     metricsDir = mkOption {
+      description = "Directory where the metrics files are written.";
       type = types.str;
       default = "/var/lib/prometheus-node-exporter-text-files";
     };
   };
 
-  config = mkIf (cfg.enable && cfg.speedtest-exporter.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf (cfg.enable && cfg.speedtest-exporter.enable) {
 
     systemd = {
       services.speedtest-exporter = {

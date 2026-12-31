@@ -1,16 +1,17 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (lib)
     mkOption
-    mkIf
     mapAttrs
     ;
-  inherit (lib.types) bool listOf enum;
+  inherit (lib.types) listOf enum;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   chromium-extensions = mapAttrs (_extension: id: { inherit id; }) {
     bitwarden = "nngceckbapebfimnlniiiahkandclblb";
@@ -29,12 +30,6 @@ let
 in
 {
   options.programs.chromium = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     flavors = mkOption {
       description = "Which flavors of chromium to enable";
       type = listOf (enum [
@@ -51,7 +46,7 @@ in
   };
 
   config = {
-    programs.chromium = mkIf (cfg.enable && !cfg.disableModule) {
+    programs.chromium = mkDefaultRecursiveIf cfg.enable {
       package = pkgs.brave;
 
       commandLineArgs = [

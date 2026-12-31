@@ -3,8 +3,7 @@
   ...
 }:
 let
-  inherit (lib) mkOption genAttrs;
-  inherit (lib.types) bool;
+  inherit (lib) genAttrs;
 in
 {
   imports = [
@@ -13,14 +12,6 @@ in
     ./profiles
     ./scripts
   ];
-
-  options.programs.mpv = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
 
   config = {
     xdg.mimeApps.defaultApplications = genAttrs [

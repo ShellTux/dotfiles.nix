@@ -9,17 +9,11 @@ let
   inherit (lib)
     hasInfix
     hasPrefix
-    mkDefault
     mkIf
     mkOption
     types
     ;
-  inherit (lib.types)
-    bool
-    nullOr
-    str
-    port
-    ;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   defaultTarget = source: "/srv/jellyfin/${baseNameOf source}";
@@ -39,15 +33,9 @@ let
 in
 {
   options.services.jellyfin = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     port = mkOption {
       description = "port";
-      type = port;
+      type = types.port;
       default = 8096;
     };
 
@@ -60,7 +48,7 @@ in
     # TODO: add module to readonly bind mount drive
 
     backupDir = mkOption {
-      type = nullOr str;
+      type = types.nullOr types.str;
       default = null;
       description = ''
         The directory under which jellyfin will backup its persistent data.
@@ -131,7 +119,7 @@ in
 
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     assertions = [
       {
         assertion = cfg.backupDir != null -> !(hasPrefix cfg.dataDir cfg.backupDir);
@@ -139,11 +127,11 @@ in
       }
     ];
 
-    services.jellyfin = mkDefault { };
+    services.jellyfin = { };
 
     services = {
       caddy = {
-        snippets.coraza-jellyfin = mkDefault ''
+        snippets.coraza-jellyfin = ''
           coraza_waf {
             load_owasp_crs
 

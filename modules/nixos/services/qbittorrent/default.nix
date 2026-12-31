@@ -1,8 +1,8 @@
 {
   config,
   lib,
-  pkgs,
   lib',
+  pkgs,
   ...
 }:
 let
@@ -10,13 +10,12 @@ let
   inherit (lib)
     mkMerge
     optionalString
-    mkDefault
     mkEnableOption
     mkIf
     mkOption
     types
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   caddyDownloadsPath = exposure: ''
@@ -33,15 +32,11 @@ let
 in
 {
   options.services.qbittorrent = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     downloadsDir = mkOption {
+      description = "Directory where downloads are saved.";
       type = types.str;
       default = "${cfg.profileDir}/qBittorrent/downloads";
+      defaultText = lib.literalExpression "<profileDir>/qBittorrent/downloads";
     };
 
     site = mkSiteOptions {
@@ -54,51 +49,52 @@ in
       enable = mkEnableOption "Wether to enable downloads file browser";
 
       path = mkOption {
+        description = "URL path of the downloads file browser.";
         type = types.str;
         default = "/navegar";
       };
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.qbittorrent = {
-      package = mkDefault pkgs.qbittorrent-nox;
+      package = pkgs.qbittorrent-nox;
       serverConfig = {
         Preferences = {
           # Alternative speed limits
-          AltGlobalDLLimit = mkDefault 100; # KiB/s
-          AltGlobalUPLimit = mkDefault 100; # KiB/s
+          AltGlobalDLLimit = 100; # KiB/s
+          AltGlobalUPLimit = 100; # KiB/s
 
           # Scheduler
-          SchedulerEnabled = mkDefault true;
-          SchedulerStartTime = mkDefault 480; # 08:00
-          SchedulerEndTime = mkDefault 1200; # 20:00
+          SchedulerEnabled = true;
+          SchedulerStartTime = 480; # 08:00
+          SchedulerEndTime = 1200; # 20:00
 
           # Ignore slow torrents when applying queue limits
-          QueueingIgnoreSlowTorrents = mkDefault true;
-          SlowTorrentsDownloadRate = mkDefault 10; # KiB/s
-          SlowTorrentsUploadRate = mkDefault 10; # KiB/s
-          SlowTorrentsInactivityTimer = mkDefault 60; # seconds
+          QueueingIgnoreSlowTorrents = true;
+          SlowTorrentsDownloadRate = 10; # KiB/s
+          SlowTorrentsUploadRate = 10; # KiB/s
+          SlowTorrentsInactivityTimer = 60; # seconds
 
           # Torrent queueing
-          MaxActiveDownloads = mkDefault 5;
-          MaxActiveUploads = mkDefault 10;
-          MaxActiveTorrents = mkDefault 30;
+          MaxActiveDownloads = 5;
+          MaxActiveUploads = 10;
+          MaxActiveTorrents = 30;
 
-          Connection = mkIf config.services.i2pd.enable {
+          Connection = mkDefaultRecursiveIf config.services.i2pd.enable {
             EnableI2P = true;
-            I2PAddress = mkDefault "127.0.0.1";
-            I2PPort = mkDefault config.services.i2pd.settings.sam.port;
+            I2PAddress = "127.0.0.1";
+            I2PPort = config.services.i2pd.settings.sam.port;
           };
 
           LegalNotice.Accepted = true;
           WebUI = {
             AlternativeUIEnabled = true;
-            HostHeaderValidation = mkDefault true;
+            HostHeaderValidation = true;
             RootFolder = "${pkgs.vuetorrent}/share/vuetorrent";
-            CSRFProtection = mkDefault true;
-            ClickjackingProtection = mkDefault true;
-            RefreshInterval = mkDefault 1000;
+            CSRFProtection = true;
+            ClickjackingProtection = true;
+            RefreshInterval = 1000;
 
             Username = "admin";
             # generate password with:
@@ -110,7 +106,8 @@ in
         };
 
       };
-      webuiPort = mkDefault 9839;
+
+      webuiPort = 9839;
     };
 
     services = {

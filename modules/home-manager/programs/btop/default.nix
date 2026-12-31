@@ -1,24 +1,15 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkOption mkIf;
-  inherit (lib.types) bool;
 
   cfg = config.programs.btop;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  options.programs.btop = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.btop = {
       settings = {
         proc_sorting = "cpu lazy";

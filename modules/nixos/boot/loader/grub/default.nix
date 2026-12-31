@@ -1,36 +1,34 @@
 {
   config,
   lib,
+  lib',
   ...
 }:
 let
   inherit (builtins) readFile;
   inherit (lib)
-    mkIf
-    mkDefault
     concatStrings
-    mkOption
+    mkDefault
+    pipe
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.boot.loader.grub;
 in
 {
-  options.boot.loader.grub = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf cfg.enable {
+  config = mkDefaultRecursiveIf cfg.enable {
     boot.loader.grub = {
       devices = mkDefault [ "nodev" ];
-      default = mkDefault "saved";
-      extraEntries = concatStrings [
-        (readFile ./40_custom)
-      ];
+      default = "saved";
+      extraEntries =
+        pipe
+          [
+            ./40_custom
+          ]
+          [
+            (map readFile)
+            concatStrings
+          ];
     };
   };
 }

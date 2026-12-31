@@ -1,15 +1,15 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkIf;
 
   cfg = config.programs.mpv;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.mpv.profiles = {
       "extension.gif" = {
         loop-file = "inf";

@@ -7,15 +7,8 @@
 }:
 let
   inherit (builtins) elem;
-  inherit (lib)
-    mkDefault
-    mkForce
-    mkIf
-    mkOption
-    optional
-    ;
-  inherit (lib.types) bool;
-  inherit (lib'.flake) mkDefaultRecursive;
+  inherit (lib) mkForce mkIf optional;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   bookstackService = config.systemd.services.phpfpm-bookstack;
@@ -24,16 +17,20 @@ let
   fpm = config.services.phpfpm.pools.bookstack;
   siteHost = if elem "public" cfg.site.exposure then cfg.site.fqdn else cfg.site.localFqdn;
 
+  sopsConfig = {
+    owner = "bookstack";
+    group = "bookstack";
+    mode = "0400";
+    restartUnits = [
+      bookstackService.name
+      config.systemd.services."bookstack-setup".name
+    ];
+  };
+
   cfg = config.services.bookstack;
 in
 {
   options.services.bookstack = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     site = mkSiteOptions {
       subdomain = "bookstack";
       inherit (config.networking) fqdnOrHostName localFqdn;
@@ -41,8 +38,8 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.bookstack = mkDefaultRecursive {
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.bookstack = {
       poolConfig = {
         catch_workers_output = true;
         inherit (cfg) group user;
@@ -73,7 +70,7 @@ in
 
     services = {
       nginx = mkIf (cfg.site.reverse-proxy == "nginx") {
-        enable = mkDefault true;
+        enable = true;
 
         virtualHosts.${siteHost} = mkIf (cfg.site.reverse-proxy == "caddy") {
           listen = mkForce [
@@ -154,7 +151,7 @@ in
         icon = "bookstack.png";
 
         widget = {
-          enable = mkDefault false;
+          enable = false;
           type = "customapi";
           url = "${cfg.site.href}/api/books?count=1";
           method = "GET";
@@ -186,22 +183,10 @@ in
       };
     };
 
-    sops.secrets =
-      let
-        conf = {
-          owner = "bookstack";
-          group = "bookstack";
-          mode = "0400";
-          restartUnits = [
-            bookstackService.name
-            config.systemd.services."bookstack-setup".name
-          ];
-        };
-      in
-      {
-        "services/bookstack/DB_PASSWORD" = conf;
-        "services/bookstack/APP_KEY" = conf;
-      };
+    sops.secrets = {
+      "services/bookstack/DB_PASSWORD" = sopsConfig;
+      "services/bookstack/APP_KEY" = sopsConfig;
+    };
 
     programs.rust-motd.settings.service_status.BookStack = bookstackService.name;
   };

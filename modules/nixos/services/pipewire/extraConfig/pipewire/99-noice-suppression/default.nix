@@ -1,22 +1,22 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkIf mkDefault;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.pipewire;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.pipewire = {
       extraLadspaPackages = [
         pkgs.rnnoise-plugin
       ];
 
-      extraConfig.pipewire."99-noice-suppression" = mkDefault {
+      extraConfig.pipewire."99-noice-suppression" = {
         "context.properties"."default.clock.rate" = 48000;
         "context.modules" = [
           {

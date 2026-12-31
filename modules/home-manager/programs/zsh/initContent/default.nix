@@ -2,13 +2,13 @@
   config,
   options,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (builtins) concatStringsSep;
   inherit (lib)
-    mkIf
     getExe
     mkBefore
     mkOrder
@@ -17,6 +17,7 @@ let
     mkOption
     ;
   inherit (lib.types) listOf str;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   fastfetch = getExe pkgs.fastfetch;
 
@@ -62,7 +63,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.zsh = {
       init.extra = options.programs.zsh.init.extra.default;
 

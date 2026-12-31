@@ -1,17 +1,16 @@
 {
   config,
-  lib,
   lib',
   ...
 }:
 let
-  inherit (lib) mkIf;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.hyprland.lua) mkExecOnce mkLuaCall;
 
   cfg = config.wayland.windowManager.hyprland;
 in
 {
-  config.wayland.windowManager.hyprland.settings = mkIf (cfg.enable && !cfg.disableModule) {
+  config.wayland.windowManager.hyprland.settings = mkDefaultRecursiveIf cfg.enable {
     on = map mkLuaCall [
       [
         "window.open"

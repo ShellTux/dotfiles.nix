@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
@@ -13,21 +14,13 @@ let
   inherit (lib)
     getExe
     getExe'
-    mkDefault
     mkEnableOption
     mkIf
     mkOption
     pipe
+    types
     ;
-  inherit (lib.types)
-    attrsOf
-    bool
-    listOf
-    nullOr
-    package
-    str
-    submodule
-    ;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (pkgs) writeText writeShellScriptBin;
 
   mkScript =
@@ -43,22 +36,22 @@ let
     IOSchedulingClass = "idle";
   };
 
-  directoryModule = submodule {
+  directoryModule = types.submodule {
     options = {
       path = mkOption {
-        type = str;
+        type = types.str;
         example = "/Media";
         description = "Directory to monitor.";
       };
 
       rule = mkOption {
-        type = str;
+        type = types.str;
         example = "MediaRule";
         description = "Rule name to apply.";
       };
 
       exclude = mkOption {
-        type = listOf str;
+        type = types.listOf types.str;
         default = [ ];
         example = [
           ".Trash"
@@ -116,32 +109,26 @@ in
   options.services.aide = {
     enable = mkEnableOption "AIDE integrity checker";
 
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     package = mkOption {
-      type = package;
+      type = types.package;
       default = pkgs.aide;
       description = "The aide package to use.";
     };
 
     libDir = mkOption {
-      type = str;
+      type = types.str;
       default = "/var/lib/aide";
       description = "Path to AIDE lib dir";
     };
 
     logDir = mkOption {
-      type = str;
+      type = types.str;
       default = "/var/log/aide";
       description = "Path to AIDE log dir";
     };
 
     rules = mkOption {
-      type = attrsOf str;
+      type = types.attrsOf types.str;
       default = { };
       example = {
         MediaRule = "sha256+size+mtime";
@@ -151,27 +138,27 @@ in
     };
 
     directories = mkOption {
-      type = listOf directoryModule;
+      type = types.listOf directoryModule;
       default = [ ];
       description = "List of directories monitored by AIDE.";
     };
 
     checkInterval = mkOption {
-      type = str;
+      type = types.str;
       default = "daily";
       description = "Systemd timer interval for AIDE checks.";
     };
 
     alertEmail = mkOption {
-      type = nullOr str;
+      type = types.nullOr types.str;
       default = null;
       example = "admin@example.com";
       description = "Email address to send AIDE alerts (requires mail system configured)";
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.aide = mkDefault { };
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.aide = { };
 
     environment = {
       etc."aide.conf".source = aideConf;

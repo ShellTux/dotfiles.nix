@@ -1,21 +1,16 @@
-{ lib, config, ... }:
+{
+  lib',
+  config,
+  ...
+}:
 let
-  inherit (lib) mkIf mkOption mkDefault;
-  inherit (lib.types) bool;
 
   cfg = config.programs.eza;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  options.programs.eza = {
-    disableModule = mkOption {
-      description = "Whether to disable eza configuration through Home Manager Module";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.eza = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.eza = {
       git = true;
       icons = "auto";
       extraOptions = [

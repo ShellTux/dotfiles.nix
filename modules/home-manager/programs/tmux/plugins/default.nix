@@ -1,16 +1,16 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkIf;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.tmux;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.tmux.plugins =
       let
         inherit (pkgs) tmuxPlugins;

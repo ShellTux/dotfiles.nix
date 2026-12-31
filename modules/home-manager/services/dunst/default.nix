@@ -1,18 +1,16 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (builtins) readFile;
   inherit (lib)
-    mkOption
-    mkIf
-    mkDefault
     getExe
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (pkgs) writeShellApplication;
 
   script = getExe (writeShellApplication {
@@ -35,17 +33,9 @@ let
   cfg = config.services.dunst;
 in
 {
-  options.services.dunst = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.dunst = {
-      iconTheme = mkDefault {
+      iconTheme = {
         name = "Adwaita";
         package = pkgs.adwaita-icon-theme;
         size = "32x32";
@@ -55,7 +45,7 @@ in
         global = {
           alignment = "left";
           always_run_script = true;
-          background = mkDefault "#285577";
+          background = "#285577";
           class = "Dunst";
           close_all = "ctrl+shift+space";
           close = "ctrl+shift+space";
@@ -65,10 +55,10 @@ in
           ellipsize = "middle";
           enable_recursive_icon_lookup = false;
           follow = "keyboard";
-          font = mkDefault "Droid Sans 12";
-          foreground = mkDefault "#ffffff";
+          font = "Droid Sans 12";
+          foreground = "#ffffff";
           format = "<u><span size='x-large' font_desc='Cantarell,mplus Nerd Font 9' weight='bold' foreground='#f9f9f9'>%s</span></u>\\n%b\\n<b>App</b>: %a\\n";
-          frame_color = mkDefault "#aaaaaa";
+          frame_color = "#aaaaaa";
           frame_width = 3;
           fullscreen = "delay";
           gap_size = 10;
@@ -79,7 +69,7 @@ in
           horizontal_padding = 8;
           icon_corner_radius = 20;
           icon_position = "left";
-          icon_theme = mkDefault "Adwaita";
+          icon_theme = "Adwaita";
           ignore_dbusclose = false;
           ignore_newline = "no";
           indicate_hidden = "yes";
@@ -101,7 +91,7 @@ in
           progress_bar_min_width = 150;
           progress_bar = true;
           scale = 0;
-          separator_color = mkDefault "auto";
+          separator_color = "auto";
           separator_height = 2;
           show_age_threshold = 60;
           show_indicators = "yes";
@@ -119,8 +109,8 @@ in
         urgency_low = {
           inherit script;
 
-          background = mkDefault "#222222";
-          foreground = mkDefault "#888888";
+          background = "#222222";
+          foreground = "#888888";
           timeout = 5;
         };
 
@@ -131,9 +121,9 @@ in
         urgency_critical = {
           inherit script;
 
-          background = mkDefault "#900000";
-          foreground = mkDefault "#ffffff";
-          frame_color = mkDefault "#ff0000";
+          background = "#900000";
+          foreground = "#ffffff";
+          frame_color = "#ff0000";
           timeout = 0;
           default_icon = "critical";
         };

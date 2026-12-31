@@ -6,20 +6,14 @@
 }:
 let
   inherit (builtins) elem;
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib) mkIf;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   cfg = config.services.paperless;
 in
 {
   options.services.paperless = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     site = mkSiteOptions {
       subdomain = "paperless";
       inherit (config.networking) fqdnOrHostName localFqdn;
@@ -27,12 +21,12 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.paperless = {
-      domain = mkDefault cfg.site.domain;
+      domain = cfg.site.domain;
       passwordFile = config.sops.secrets."services/paperless/AdminPassword".path;
       exporter = {
-        enable = mkDefault true;
+        enable = true;
         settings = {
           compare-checksums = true;
           delete = true;
@@ -83,7 +77,7 @@ in
           ;
         icon = "paperless.png";
         widget = {
-          enable = mkDefault false;
+          enable = false;
           url = cfg.site.href;
 
           key = "{{HOMEPAGE_VAR_PAPERLESS_KEY}}";

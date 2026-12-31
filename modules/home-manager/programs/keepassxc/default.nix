@@ -1,37 +1,32 @@
-{ config, lib, ... }:
+{
+  config,
+  lib',
+  ...
+}:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
 
   cfg = config.programs.keepassxc;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  options.programs.keepassxc = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.keepassxc.settings = {
       GUI = {
-        MinimizeOnClose = mkDefault true;
-        ShowTrayIcon = mkDefault true;
+        MinimizeOnClose = true;
+        ShowTrayIcon = true;
       };
 
       Security = {
-        ClearClipboard = mkDefault true;
+        ClearClipboard = true;
       };
 
       PasswordGenerator = {
-        EASCII = mkDefault true;
-        Length = mkDefault 64;
-        LowerCase = mkDefault true;
-        Numbers = mkDefault true;
-        SpecialChars = mkDefault true;
-        UpperCase = mkDefault true;
+        EASCII = true;
+        Length = 64;
+        LowerCase = true;
+        Numbers = true;
+        SpecialChars = true;
+        UpperCase = true;
       };
     };
   };

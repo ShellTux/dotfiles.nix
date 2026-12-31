@@ -10,23 +10,16 @@ let
     literalExpression
     mkEnableOption
     mkIf
-    mkMerge
     mkOption
     types
     ;
-  inherit (lib'.flake) mkDefaultRecursive;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.bitwarden-desktop;
 in
 {
   options.programs.bitwarden-desktop = {
     enable = mkEnableOption "Whether to enable bitwarden-desktop";
-
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = types.bool;
-      default = false;
-    };
 
     sshAgent = {
       enable = mkOption {
@@ -44,15 +37,13 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) (mkMerge [
-    {
-      programs.bitwarden-desktop = mkDefaultRecursive { };
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.bitwarden-desktop = { };
 
-      home.packages = [ pkgs.bitwarden-desktop ];
-    }
+    home.packages = [ pkgs.bitwarden-desktop ];
 
-    (mkIf cfg.sshAgent.enable {
-      home.sessionVariables.SSH_AUTH_SOCK = cfg.sshAgent.socket;
-    })
-  ]);
+    home.sessionVariables = mkIf cfg.sshAgent.enable {
+      SSH_AUTH_SOCK = cfg.sshAgent.socket;
+    };
+  };
 }

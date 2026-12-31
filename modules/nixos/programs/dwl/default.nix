@@ -1,19 +1,19 @@
 {
   self',
-  inputs,
-  system,
+  inputs',
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool listOf package;
+  inherit (lib) mkOption types;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   name = "dwl-slstatus";
-  dwl = inputs.dwl.packages.${system}.dwl;
-  slstatus = inputs.slstatus.packages.${system}.slstatus;
+  dwl = inputs'.dwl.packages.dwl;
+  slstatus = inputs'.slstatus.packages.slstatus;
 
   dwlSlstatusDesktopFile = pkgs.writeTextFile {
     name = "${name}-desktop-entry";
@@ -37,17 +37,11 @@ let
 in
 {
   options.programs.dwl = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     # TODO: add option to set slstatus package
 
     extraPackages = mkOption {
       description = "Useful extra packages to install along side with dwl";
-      type = listOf package;
+      type = types.listOf types.package;
       default = [
         pkgs.kitty
         pkgs.libnotify
@@ -76,16 +70,15 @@ in
       ++ [
         pkgs.ncmpcpp
         self'.packages.brightness
-        self'.volume
+        self'.packages.volume
       ];
       example = [ ];
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
 
-    programs.dwl = mkDefault {
-    };
+    programs.dwl = { };
 
     environment.systemPackages = cfg.extraPackages;
 

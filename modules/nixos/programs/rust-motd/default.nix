@@ -10,12 +10,9 @@ let
   inherit (lib)
     filterAttrs
     getExe
-    mkIf
-    mkOption
     pipe
     ;
-  inherit (lib.types) bool;
-  inherit (lib'.flake) mkDefaultRecursive;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   figlet = getExe pkgs.figlet;
   hostname = getExe pkgs.hostname;
@@ -30,15 +27,7 @@ let
   cfg = config.programs.rust-motd;
 in
 {
-  options.programs.rust-motd = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.rust-motd = {
       order = [
         "uptime"
@@ -50,7 +39,8 @@ in
         "load_avg"
         "banner"
       ];
-      settings = mkDefaultRecursive {
+
+      settings = {
         uptime.prefix = "Up";
         filesystems = mapAttrs (mount: _: mount) config.fileSystems;
         memory.swap_pos = "below";

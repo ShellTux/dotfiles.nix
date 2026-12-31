@@ -1,28 +1,21 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (builtins) concatStringsSep readFile;
-  inherit (lib) mkOption mkIf getExe;
-  inherit (lib.types) bool;
+  inherit (lib) getExe;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.bash;
 
   fastfetch = getExe pkgs.fastfetch;
 in
 {
-  options.programs.bash = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.bash = {
       enableCompletion = true;
       historyControl = [

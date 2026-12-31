@@ -5,7 +5,8 @@
   ...
 }:
 let
-  inherit (lib) getExe getName mkIf;
+  inherit (lib) getExe getName;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.hyprland.lua) mkVars;
 
   terminal = getName config.flake.defaultApplications.terminal;
@@ -28,7 +29,7 @@ in
     ./workspace
   ];
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     wayland.windowManager.hyprland.settings = mkVars {
       altMod = "ALT";
       mainMod = "SUPER";

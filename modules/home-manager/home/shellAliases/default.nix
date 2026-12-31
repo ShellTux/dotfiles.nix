@@ -5,12 +5,12 @@
 }:
 let
   inherit (builtins) elem;
-  inherit (lib) mkIf filterAttrs;
+  inherit (lib) filterAttrs;
 
   cfg = config.home;
 in
 {
-  config = mkIf (!cfg.disableModule) {
+  config = {
     home.shellAliases = filterAttrs (key: _value: !(elem key cfg.disableAliases)) {
       bathelp = "bat --plain --language=help";
       chmod = "chmod --changes";

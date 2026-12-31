@@ -21,6 +21,7 @@ let
     pipe
     types
     ;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   defaultTarget = source: "/srv/immich/${baseNameOf source}";
@@ -53,12 +54,6 @@ let
 in
 {
   options.services.immich = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = types.bool;
-      default = false;
-    };
-
     site = mkSiteOptions {
       subdomain = "immich";
       inherit (config.networking) fqdnOrHostName localFqdn;
@@ -135,7 +130,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.immich = {
       host = "127.0.0.1";
 

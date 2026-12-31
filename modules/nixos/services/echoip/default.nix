@@ -7,15 +7,15 @@
 let
   inherit (builtins) head;
   inherit (lib)
+    literalExpression
     mkOption
-    mkIf
     pipe
-    split
     reverseList
+    split
     toInt
+    types
     ;
-  inherit (lib.types) bool str;
-  inherit (lib'.flake.caddy) genVirtualHosts;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   port = pipe cfg.listenAddress [
     (split ":")
@@ -28,34 +28,29 @@ let
 in
 {
   options.services.echoip = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     subdomain = mkOption {
       description = "subdomain";
-      type = str;
+      type = types.str;
       default = "echoip";
     };
 
     reverse-proxy.port = {
       external = mkOption {
         description = "Reverse Proxy external port";
-        type = port;
+        type = types.port;
         default = 9912;
       };
 
       internal = mkOption {
         description = "Reverse Proxy internal port";
-        type = port;
+        type = types.port;
         default = port;
+        defaultText = literalExpression "port of services.echoip.listenAddress";
       };
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.echoip = {
       listenAddress = ":8183";
     };
@@ -64,8 +59,6 @@ in
 
     networking.firewall.allowedTCPPorts = [ port ];
 
-    services.caddy.virtualHosts = genVirtualHosts {
-      inherit (cfg) subdomain reverse-proxy;
-    };
+    # TODO: services.caddy.virtualHosts
   };
 }

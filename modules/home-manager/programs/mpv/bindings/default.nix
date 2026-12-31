@@ -1,11 +1,15 @@
-{ config, lib, ... }:
+{
+  config,
+  lib',
+  ...
+}:
 let
-  inherit (lib) mkIf;
 
   cfg = config.programs.mpv;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.mpv.bindings = {
       "CTRL+SHIFT+p" = "script-binding console/enable";
       F1 = "script-binding console/enable";

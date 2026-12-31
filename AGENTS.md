@@ -57,13 +57,7 @@ validation and nix-unit tests. Prefer them over real machines for experiments.
   ```nix
   cfg = config.<option.path>;
 
-  options.<option.path>.disableModule = mkOption {
-    description = "Whether to disable this module configuration";
-    type = bool;
-    default = false;
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     # ...
   };
   ```

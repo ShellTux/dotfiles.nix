@@ -41,12 +41,6 @@ in
   # instance. The upstream module is singleton-only; we leave it imported for
   # its option definitions but keep its `enable` off and own the plumbing.
   options.services.grocy = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = types.bool;
-      default = false;
-    };
-
     instances = mkOption {
       description = "Grocy instances, one per household.";
       default = { };
@@ -82,10 +76,12 @@ in
               package = mkOption {
                 type = types.package;
                 default = cfg.package;
+                defaultText = lib.literalExpression "config.services.grocy.package";
                 description = "Grocy package used by this instance.";
               };
 
               settings = mkOption {
+                description = "Settings of this Grocy instance.";
                 type = types.submodule {
                   options = {
                     culture = mkOption {
@@ -213,16 +209,16 @@ in
   };
 
   config = mkMerge [
-    (mkIf (!cfg.disableModule) {
+    {
       assertions = [
         {
           assertion = !(cfg.enable && cfg.instances != { });
           message = "services.grocy.enable (the upstream singleton) and services.grocy.instances are mutually exclusive.";
         }
       ];
-    })
+    }
 
-    (mkIf (!cfg.disableModule && enabledInstances != { }) {
+    (mkIf (enabledInstances != { }) {
       assertions = mapAttrsToList (name: instance: {
         assertion = instance.site.reverse-proxy == "caddy";
         message = "services.grocy.instances.${name}: only the caddy reverse proxy is supported.";

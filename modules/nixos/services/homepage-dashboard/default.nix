@@ -6,13 +6,8 @@
 }:
 let
   inherit (builtins) elem;
-  inherit (lib)
-    mkOption
-    mkIf
-    mkDefault
-    types
-    ;
-  inherit (lib.types) bool;
+  inherit (lib) mkOption mkIf types;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
   inherit (config.networking) fqdnOrHostName;
 
@@ -20,12 +15,7 @@ let
 in
 {
   options.services.homepage-dashboard = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
+    # TODO: rename to templates
     service-templates = mkOption {
       description = "Reusable Homepage Dashboard service templates.";
       type = types.attrsOf types.anything;
@@ -39,11 +29,11 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.homepage-dashboard = {
       allowedHosts = "*";
 
-      bookmarks = mkDefault [
+      bookmarks = [
         {
           Developer = [
             {
@@ -70,7 +60,7 @@ in
         }
       ];
 
-      widgets = mkDefault [
+      widgets = [
         {
           resources = {
             cpu = true;

@@ -1,16 +1,12 @@
 {
   config,
   lib,
+  lib',
   ...
 }:
 let
-  inherit (lib)
-    mkOption
-    mkIf
-    optional
-    optionals
-    ;
-  inherit (lib.types) bool;
+  inherit (lib) optional;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (config.services)
     authelia
     caddy
@@ -29,15 +25,7 @@ let
   cfg = config.services.crowdsec;
 in
 {
-  options.services.crowdsec = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.crowdsec = {
       settings = {
         general.api.server.enable = true;
@@ -59,49 +47,35 @@ in
       ++ optional vaultwarden.enable "Dominic-Wagner/vaultwarden";
 
       localConfig.acquisitions =
-        optionals authelia.enabled [
-          {
-            filenames = [ ];
-            labels.type = "authelia";
-          }
-        ]
-        ++ optionals caddy.enable [
-          {
-            filenames = [ "${caddy.logDir}/*.log" ];
-            labels.type = "caddy";
-          }
-        ]
-        ++ optionals jellyfin.enable [
-          {
-            filenames = [ "${jellyfin.logDir}/log_*.log" ];
-            labels.type = "jellyfin";
-          }
-        ]
-        ++ optionals vaultwarden.enable [
-          {
-            source = "journalctl";
-            journalctl_filter = [ "SYSLOG_IDENTIFIER=vaultwarden" ];
-            labels.type = "syslog";
-          }
-        ]
-        ++ optionals grafana.enable [
-          {
-            filenames = [ ];
-            labels.type = "grafana";
-          }
-        ]
-        ++ optionals immich.enable [
-          {
-            filenames = [ ];
-            labels.type = "immich";
-          }
-        ]
-        ++ optionals mealie.enable [
-          {
-            filenames = [ ];
-            labels.type = "mealie";
-          }
-        ];
+        optional authelia.enabled {
+          filenames = [ ];
+          labels.type = "authelia";
+        }
+        ++ optional caddy.enable {
+          filenames = [ "${caddy.logDir}/*.log" ];
+          labels.type = "caddy";
+        }
+        ++ optional jellyfin.enable {
+          filenames = [ "${jellyfin.logDir}/log_*.log" ];
+          labels.type = "jellyfin";
+        }
+        ++ optional vaultwarden.enable {
+          source = "journalctl";
+          journalctl_filter = [ "SYSLOG_IDENTIFIER=vaultwarden" ];
+          labels.type = "syslog";
+        }
+        ++ optional grafana.enable {
+          filenames = [ ];
+          labels.type = "grafana";
+        }
+        ++ optional immich.enable {
+          filenames = [ ];
+          labels.type = "immich";
+        }
+        ++ optional mealie.enable {
+          filenames = [ ];
+          labels.type = "mealie";
+        };
     };
 
     users.users.crowdsec.extraGroups = [ "systemd-journal" ] ++ optional caddy.enable caddy.group;

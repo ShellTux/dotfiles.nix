@@ -1,29 +1,24 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (lib)
     mkOption
-    mkIf
     mkEnableOption
     literalExpression
     ;
-  inherit (lib.types) bool listOf package;
+  inherit (lib.types) listOf package;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.thunar;
 in
 {
   options.programs.thunar = {
     enable = mkEnableOption "Wether to install thunar";
-
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
 
     plugins = mkOption {
       default = [
@@ -40,7 +35,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     home.packages = [
       pkgs.ffmpegthumbnailer
       (pkgs.thunar.override {

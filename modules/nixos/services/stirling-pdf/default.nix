@@ -1,47 +1,31 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
-
-  domain = "example.com";
-  subdomain = "pdf.${domain}";
+  inherit (lib'.flake) mkDefaultRecursiveIf;
+  inherit (lib'.flake.networking) mkSiteOptions;
 
   cfg = config.services.stirling-pdf;
 in
 {
   options.services.stirling-pdf = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
+    site = mkSiteOptions {
+      subdomain = "pdf";
+      inherit (config.networking) fqdnOrHostName localFqdn;
+      description = "Stirling PDF is a powerful, open-source PDF editing platform.";
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.stirling-pdf = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.stirling-pdf = {
       environment = {
         INSTALL_BOOK_AND_ADVANCED_HTML_OPS = "true";
         SERVER_PORT = 9381;
       };
     };
 
-    services.caddy.virtualHosts = {
-      "${subdomain}".extraConfig = ''
-        encode zstd gzip
-
-        reverse_proxy :${toString cfg.environment.SERVER_PORT} {
-          header_up X-Real-IP {remote_host}
-        }
-      '';
-
-      ":7006".extraConfig = ''
-        import https
-        import reverse-proxy 127.0.0.1 ${toString cfg.environment.SERVER_PORT}
-      '';
-    };
+    # TODO: caddy virtualHosts, homepage-dashboard template
   };
 }

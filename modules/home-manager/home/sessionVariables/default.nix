@@ -6,14 +6,14 @@
 }:
 let
   inherit (builtins) elem concatStringsSep;
-  inherit (lib) mkIf getExe filterAttrs;
+  inherit (lib) getExe filterAttrs;
 
   bat = getExe pkgs.bat;
 
   cfg = config.home;
 in
 {
-  config = mkIf (!cfg.disableModule) {
+  config = {
     home.sessionVariables = filterAttrs (key: _value: !(elem key cfg.disableVariables)) {
       LESSHISTFILE = "/dev/null";
       LESS = "--ignore-case --quit-if-one-screen --RAW-CONTROL-CHARS";

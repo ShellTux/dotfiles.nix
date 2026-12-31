@@ -1,11 +1,10 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.tmux;
 in
@@ -15,16 +14,8 @@ in
     ./extraConfig
   ];
 
-  options.programs.tmux = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.tmux = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.tmux = {
       baseIndex = 1;
       clock24 = true;
       escapeTime = 100;

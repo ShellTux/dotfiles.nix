@@ -2,32 +2,25 @@
   self',
   config,
   lib,
+  lib',
   ...
 }:
 let
   inherit (lib)
-    mkOption
-    mkIf
-    mkDefault
     mkEnableOption
     getExe
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.mpd-notification;
 in
 {
   options.services.mpd-notification = {
     enable = mkEnableOption "Whether to enable mpd-notification";
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.mpd-notification = mkDefault { };
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.mpd-notification = { };
 
     systemd.user.services.mpd-notification = {
       Unit = {

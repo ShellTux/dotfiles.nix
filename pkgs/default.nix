@@ -25,8 +25,6 @@
     {
       packages = rec {
         brightness = callPackage ./brightness { };
-        create-module = callPackage ./create-module { };
-        create-pkg = callPackage ./create-pkg { };
         dotfiles-check = callPackage ./dotfiles-check { };
         fetch-music-data = callPackage ./fetch-music-data { };
         gf = callPackage ./gf { };

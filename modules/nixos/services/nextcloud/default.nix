@@ -29,15 +29,9 @@ let
 in
 {
   options.services.nextcloud = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = types.bool;
-      default = false;
-    };
-
     ensureUsers = mkOption {
       default = { };
-      description = lib.mdDoc ''
+      description = ''
         List of user accounts which get automatically created if they don't
         exist yet. This option does not delete accounts which are not listed
         anymore.
@@ -60,12 +54,13 @@ in
               type = types.path;
               example = "/path/to/file";
               default = null;
-              description = lib.mdDoc ''
+              description = ''
                 Specifies the path to a file containing the
                 clear text password for the user.
               '';
             };
             email = mkOption {
+              description = "Email address of the user.";
               type = types.str;
               example = "user1@localhost";
               default = null;
@@ -83,8 +78,8 @@ in
       default = "nginx";
       description = ''
         Whether to use nginx or caddy for virtual host management.
-        Further nginx configuration can be done by adapting <literal>services.nginx.virtualHosts.&lt;name&gt;</literal>.
-        See <xref linkend="opt-services.nginx.virtualHosts"/> for further information.
+        Further nginx configuration can be done by adapting `services.nginx.virtualHosts.<name>`.
+        See `services.nginx.virtualHosts` for further information.
       '';
     };
 
@@ -92,7 +87,7 @@ in
       default = "";
       type = types.lines;
       example = "nextcloud-occ app:enable cleanup";
-      description = lib.mdDoc ''
+      description = ''
         Extra OCC commands which get executed after setup.
       '';
     };
@@ -104,7 +99,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkIf cfg.enable {
     services.nextcloud = {
       package = pkgs.nextcloud35;
       hostName = mkDefault cfg.site.fqdn;

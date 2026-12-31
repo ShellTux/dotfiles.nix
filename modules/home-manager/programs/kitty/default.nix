@@ -1,29 +1,23 @@
 {
   config,
   lib,
+  lib',
   ...
 }:
 let
   inherit (builtins) listToAttrs;
   inherit (lib)
     mkOption
-    mkIf
-    mkDefault
     pipe
     range
     ;
-  inherit (lib.types) bool str;
+  inherit (lib.types) str;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.kitty;
 in
 {
   options.programs.kitty = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     leader-key = mkOption {
       type = str;
       default = "ctrl+space";
@@ -32,16 +26,16 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.kitty = {
-      font = mkDefault {
+      font = {
         # TODO: make sure to install fonts
         name = "JetBrains Mono";
         size = 12;
       };
 
       settings = {
-        background_opacity = mkDefault "0.8";
+        background_opacity = "0.8";
         cursor_shape = "block";
         cursor_text_color = "background";
         cursor_trail = 50;

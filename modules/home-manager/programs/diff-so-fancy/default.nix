@@ -1,21 +1,16 @@
-{ config, lib, ... }:
+{
+  config,
+  lib',
+  ...
+}:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
 
   cfg = config.programs.diff-so-fancy;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  options.programs.diff-so-fancy = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.diff-so-fancy = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.diff-so-fancy = {
       enableGitIntegration = true;
 
       settings = {

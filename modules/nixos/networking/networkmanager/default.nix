@@ -1,12 +1,11 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.networking.networkmanager;
 in
@@ -15,18 +14,10 @@ in
     ./dispatcherScripts
   ];
 
-  options.networking.networkmanager = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     networking.networkmanager = {
       # TODO: Maybe don't default enable wifi powersave for desktop machines
-      wifi.powersave = mkDefault true;
+      wifi.powersave = true;
       plugins = [
         pkgs.networkmanager-iodine
         pkgs.networkmanager-l2tp

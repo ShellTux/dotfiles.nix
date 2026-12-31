@@ -6,24 +6,14 @@
 }:
 let
   inherit (builtins) elem;
-  inherit (lib)
-    mkOption
-    mkIf
-    mkDefault
-    ;
-  inherit (lib.types) bool;
+  inherit (lib) mkIf;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   cfg = config.services.node-red;
 in
 {
   options.services.node-red = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     site = mkSiteOptions {
       subdomain = "node-red";
       inherit (config.networking) fqdnOrHostName localFqdn;
@@ -31,8 +21,8 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.node-red = mkDefault { };
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.node-red = { };
 
     services = {
       caddy.virtualHosts = mkIf (cfg.site.reverse-proxy == "caddy") {

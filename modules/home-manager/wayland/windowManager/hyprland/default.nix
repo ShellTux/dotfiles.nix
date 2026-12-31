@@ -2,19 +2,14 @@
   self',
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (builtins) filter;
-  inherit (lib) mkOption mkIf optional;
-  inherit (lib.types)
-    bool
-    listOf
-    package
-    nullOr
-    str
-    ;
+  inherit (lib) mkOption optional types;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.wayland.windowManager.hyprland;
 in
@@ -27,15 +22,9 @@ in
   ];
 
   options.wayland.windowManager.hyprland = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     extraPackages = mkOption {
       description = "Useful extra packages to install along side with hyprland";
-      type = listOf package;
+      type = types.listOf types.package;
       default = [
         # self'.packages.kitty
         pkgs.libnotify
@@ -66,26 +55,26 @@ in
     bar = {
       waybar = mkOption {
         description = "Which waybar package to use. (Leave null to disable)";
-        type = nullOr package;
+        type = types.nullOr types.package;
         default = null;
         example = pkgs.waybar;
       };
 
       noctalia = mkOption {
         description = "Which noctalia-shell package to use. (Leave null to disable)";
-        type = nullOr package;
+        type = types.nullOr types.package;
         default = null;
         example = pkgs.noctalia;
       };
     };
 
     exec-once = mkOption {
-      type = listOf str;
+      type = types.listOf types.str;
       default = [ ];
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     wayland.windowManager.hyprland = {
       xwayland.enable = true;
     };

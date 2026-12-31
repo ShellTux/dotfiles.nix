@@ -1,27 +1,21 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  lib',
+  ...
+}:
 let
   inherit (builtins) map readFile concatStringsSep;
   inherit (lib)
-    mkDefault
-    mkIf
-    mkOption
     pipe
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.newsboat;
 in
 {
-  options.programs.newsboat = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.newsboat = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.newsboat = {
       autoReload = true;
       reloadTime = 15;
 

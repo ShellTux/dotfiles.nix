@@ -7,12 +7,8 @@
 }:
 let
   inherit (builtins) elem toString;
-  inherit (lib)
-    mkOption
-    mkIf
-    mkDefault
-    ;
-  inherit (lib.types) bool;
+  inherit (lib) mkIf;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   # https://grafana.com/grafana/dashboards/1860
@@ -37,12 +33,6 @@ in
   ];
 
   options.services.grafana = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     site = mkSiteOptions {
       subdomain = "grafana";
       inherit (config.networking) fqdnOrHostName localFqdn;
@@ -50,7 +40,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services = {
       grafana = {
         declarativePlugins = [
@@ -68,8 +58,8 @@ in
           security.secret_key = "$__file{${config.sops.secrets."grafana/secret-key".path}}";
 
           server = {
-            enable_gzip = mkDefault true;
-            http_port = mkDefault 50854;
+            enable_gzip = true;
+            http_port = 50854;
           };
         };
 

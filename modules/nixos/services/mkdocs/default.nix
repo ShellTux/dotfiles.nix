@@ -13,6 +13,7 @@ let
     mkOption
     types
     ;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   cfg = config.services.mkdocs;
@@ -28,12 +29,6 @@ in
   options.services.mkdocs = {
     enable = mkEnableOption "MkDocs static site";
 
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = types.bool;
-      default = false;
-    };
-
     src = mkOption {
       description = "Path to the MkDocs project to build and serve.";
       type = types.path;
@@ -46,7 +41,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.caddy.virtualHosts = mkIf (cfg.site.reverse-proxy == "caddy") {
       "${cfg.site.fqdn}" = mkIf (elem "public" cfg.site.exposure) {
         extraConfig = ''

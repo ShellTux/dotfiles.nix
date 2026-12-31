@@ -1,15 +1,15 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkIf;
 
   cfg = config.programs.ncmpcpp;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.ncmpcpp.bindings = [
       {
         key = "j";

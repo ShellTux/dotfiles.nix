@@ -3,13 +3,10 @@ let
   home-manager-program-import =
     path:
     {
-      lib,
       lib',
       ...
     }:
     let
-      inherit (lib) mkOption;
-      inherit (lib.types) bool;
       inherit (lib'.flake) mkFlavourOption;
 
       name = baseNameOf path;
@@ -19,12 +16,6 @@ let
 
       options.programs.${name} = {
         flavour = mkFlavourOption (path + "/flavours") "config1";
-
-        disableModule = mkOption {
-          description = "Whether to disable ${name} configuration";
-          type = bool;
-          default = false;
-        };
       };
     };
 in

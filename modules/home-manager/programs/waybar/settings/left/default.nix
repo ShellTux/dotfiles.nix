@@ -1,12 +1,16 @@
-{ config, lib, ... }:
+{
+  config,
+  lib',
+  ...
+}:
 let
-  inherit (lib) mkIf mkDefault;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.waybar;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.waybar.settings.left = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.waybar.settings.left = {
       name = "left_bar";
       layer = "bottom";
       position = "left";

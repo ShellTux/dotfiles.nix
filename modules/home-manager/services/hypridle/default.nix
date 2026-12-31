@@ -1,21 +1,16 @@
-{ config, lib, ... }:
+{
+  config,
+  lib',
+  ...
+}:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.hypridle;
 in
 {
-  options.services.hypridle = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.hypridle = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.hypridle = {
       settings = {
         general = {
           after_sleep_cmd = "hyprctl dispatch dpms on";

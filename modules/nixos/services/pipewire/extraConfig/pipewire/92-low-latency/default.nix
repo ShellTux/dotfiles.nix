@@ -1,16 +1,16 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkIf mkDefault;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.pipewire;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.pipewire.extraConfig.pipewire."92-low-latency" = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.pipewire.extraConfig.pipewire."92-low-latency" = {
       context.properties.default.clock = {
         rate = 48000;
         quantum = 32;

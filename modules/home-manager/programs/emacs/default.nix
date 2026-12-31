@@ -1,26 +1,17 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
 
   cfg = config.programs.emacs;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  options.programs.emacs = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.emacs = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.emacs = {
       package = pkgs.emacs-pgtk;
     };
   };

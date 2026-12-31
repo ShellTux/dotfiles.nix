@@ -1,7 +1,6 @@
 { lib, ... }:
 let
-  inherit (lib) mkOption;
-  inherit (lib.types) bool enum;
+  inherit (lib) mkOption types;
 in
 {
   imports = [
@@ -10,15 +9,9 @@ in
   ];
 
   options.hardware = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     cpu.brand = mkOption {
       description = "Cpu Brand";
-      type = enum [
+      type = types.enum [
         "intel"
         "amd"
       ];
@@ -27,7 +20,7 @@ in
 
     gpu.brand = mkOption {
       description = "Gpu Brand";
-      type = enum [
+      type = types.enum [
         "amd"
         "intel"
         "nvidia"

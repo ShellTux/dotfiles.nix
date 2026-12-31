@@ -1,26 +1,18 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (builtins) map;
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
+  inherit (pkgs) bat-extras;
 
   cfg = config.programs.bat;
 in
 {
-  options.programs.bat = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) (mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.bat = {
       settings = {
         theme = "TwoDark";
@@ -37,27 +29,24 @@ in
         ];
       };
 
-      extraPackages =
-        let
-          inherit (pkgs) bat-extras;
-        in
-        [
-          bat-extras.batdiff
-          bat-extras.batgrep
-          bat-extras.batman
-          bat-extras.batpipe
-          bat-extras.batwatch
-        ];
+      extraPackages = [
+        bat-extras.batdiff
+        bat-extras.batgrep
+        bat-extras.batman
+        bat-extras.batpipe
+        bat-extras.batwatch
+      ];
     };
 
     environment = {
       shellAliases = {
         bathelp = "bat --plain --language=help";
       };
+
       sessionVariables = {
         MANPAGER = "sh -c 'col --no-backspaces --spaces | bat --language man --plain'";
         MANROFFOPT = "-c";
       };
     };
-  });
+  };
 }

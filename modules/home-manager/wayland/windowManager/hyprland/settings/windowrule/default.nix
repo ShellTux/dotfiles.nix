@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  lib',
   ...
 }:
 let
@@ -8,11 +9,11 @@ let
   inherit (lib)
     attrNames
     concatMap
-    mkIf
     mkOption
     recursiveUpdate
     types
     ;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.wayland.windowManager.hyprland;
 
@@ -260,7 +261,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     wayland.windowManager.hyprland.settings.window_rule = projectRules cfg.windowRules;
   };
 }

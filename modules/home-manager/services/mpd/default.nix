@@ -2,27 +2,22 @@
   self',
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
   inherit (builtins) readFile;
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool listOf package;
+  inherit (lib) mkOption mkDefault types;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.mpd;
 in
 {
   options.services.mpd = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     extraPackagesToInstall = mkOption {
       description = "Extra packages to install alongside enabling mpd service";
-      type = listOf package;
+      type = types.listOf types.package;
       default = [
         self'.packages.notify-music
         pkgs.mpc
@@ -32,7 +27,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.mpd = mkDefault {
       network.startWhenNeeded = true;
 

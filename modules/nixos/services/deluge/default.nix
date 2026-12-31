@@ -1,45 +1,36 @@
 {
   config,
   lib,
-  pkgs,
   lib',
+  pkgs,
   ...
 }:
 let
-  inherit (lib)
-    mkOption
-    mkIf
-    mkDefault
-    optional
-    ;
-  inherit (lib.types) bool path;
-  inherit (lib'.flake.caddy) mkProxyOption;
+  inherit (builtins) elem;
+  inherit (lib) mkIf mkOption types;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
+  inherit (lib'.flake.networking) mkSiteOptions;
 
   cfg = config.services.deluge;
 in
 {
   options.services.deluge = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
-    proxy = mkProxyOption {
-      inherit (config.networking) naming;
-      name = "deluge";
-      upstream.port = cfg.web.port;
+    site = mkSiteOptions {
+      subdomain = "deluge";
+      inherit (config.networking) fqdnOrHostName localFqdn;
+      description = "Deluge is a lightweight, Free Software, cross-platform BitTorrent client";
     };
 
     downloadPath = mkOption {
       description = "Download path";
-      type = path;
+      type = types.path;
       default = "${cfg.dataDir}/Downloads";
+      defaultText = lib.literalExpression "<dataDir>/Downloads";
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.deluge = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.deluge = {
       extraPackages = [
         pkgs.unzip
         pkgs.gnutar
@@ -50,7 +41,37 @@ in
       web.enable = true;
     };
 
-    services.caddy.proxies = optional cfg.proxy.enable cfg.proxy;
+    services = {
+      caddy.virtualHosts = mkIf (cfg.site.reverse-proxy == "caddy") {
+        "${cfg.site.fqdn}" = mkIf (elem "public" cfg.site.exposure) {
+          extraConfig = ''
+            import tls-public
+            import encoding
+            import coraza
+            import reverse-proxy 127.0.0.1:${toString cfg.port}
+          '';
+        };
+
+        "${cfg.site.localFqdn}" = mkIf (elem "local" cfg.site.exposure) {
+          extraConfig = ''
+            import tls-local
+            import encoding
+            import reverse-proxy 127.0.0.1:${toString cfg.port}
+          '';
+        };
+      };
+
+      homepage-dashboard.service-templates.collabora = {
+        display = "Deluge";
+        inherit (cfg.site)
+          href
+          ping
+          siteMonitor
+          description
+          ;
+        icon = "deluge.png";
+      };
+    };
 
     programs.rust-motd.settings.service_status.Deluge = config.systemd.services.delugeweb.name;
 

@@ -1,25 +1,16 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.upower;
 in
 {
-  options.services.upower = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    services.upower = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    services.upower = {
       percentageAction = 15;
       percentageCritical = 20;
       percentageLow = 25;

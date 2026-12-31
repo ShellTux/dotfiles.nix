@@ -1,26 +1,17 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.nushell;
 in
 {
-  options.programs.nushell = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.nushell = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.nushell = {
       plugins = [
         pkgs.nushellPlugins.formats
         pkgs.nushellPlugins.gstat

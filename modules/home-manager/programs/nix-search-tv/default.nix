@@ -1,26 +1,16 @@
 {
   config,
-  lib,
   lib',
   ...
 }:
 let
-  inherit (lib) mkIf mkOption types;
-  inherit (lib'.flake) mkDefaultRecursive;
 
   cfg = config.programs.nix-search-tv;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  options.programs.nix-search-tv = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = types.bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.nix-search-tv = mkDefaultRecursive {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.nix-search-tv = {
       settings = {
         indexes = [
           "nixpkgs"

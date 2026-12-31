@@ -1,16 +1,18 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  lib',
+  ...
+}:
 let
   inherit (builtins) readFile fromTOML;
   inherit (lib)
     getExe
     mkAfter
-    mkDefault
-    mkIf
-    mkOption
     mkOrder
     pipe
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.oh-my-posh;
 
@@ -21,16 +23,8 @@ let
   '';
 in
 {
-  options.programs.oh-my-posh = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.oh-my-posh = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.oh-my-posh = {
       enableBashIntegration = true;
       enableZshIntegration = true;
 

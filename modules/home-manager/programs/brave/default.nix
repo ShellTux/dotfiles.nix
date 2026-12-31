@@ -1,26 +1,17 @@
 {
   config,
-  lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf;
-  inherit (lib.types) bool;
 
   cfg = config.programs.brave;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 in
 {
-  options.programs.brave = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-  };
-
   config = {
-    programs.brave = mkIf (cfg.enable && !cfg.disableModule) {
+    programs.brave = mkDefaultRecursiveIf cfg.enable {
       commandLineArgs = [
         "--ozone-platform-hint=auto"
       ];

@@ -1,11 +1,13 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkIf mkDefault getExe;
+  inherit (lib) getExe;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   mpc = getExe pkgs.mpc;
   playerctl = getExe pkgs.playerctl;
@@ -16,8 +18,8 @@ let
   cfg = config.programs.waybar;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
-    programs.waybar.settings.top = mkDefault {
+  config = mkDefaultRecursiveIf cfg.enable {
+    programs.waybar.settings.top = {
       name = "top_bar";
       layer = "top";
       position = "top";

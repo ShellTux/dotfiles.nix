@@ -1,15 +1,15 @@
 {
   config,
-  lib,
+  lib',
   ...
 }:
 let
-  inherit (lib) mkIf mkDefault;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.programs.zsh;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.zsh.history =
       let
         inherit (config.xdg) dataHome;
@@ -18,7 +18,7 @@ in
         save = size;
         path = "${dataHome}/zsh/zsh_history";
       in
-      mkDefault {
+      {
         inherit size save path;
 
         expireDuplicatesFirst = true;

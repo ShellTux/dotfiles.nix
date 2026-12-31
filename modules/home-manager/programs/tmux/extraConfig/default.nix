@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  lib',
   ...
 }:
 let
@@ -10,7 +11,8 @@ let
     stringLength
     toString
     ;
-  inherit (lib) mkIf mkMerge pipe;
+  inherit (lib) mkMerge pipe;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   scratchpad =
     {
@@ -46,7 +48,7 @@ let
   cfg = config.programs.tmux;
 in
 {
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     programs.tmux.extraConfig = mkMerge [
       "set-option -g prefix2 C-b"
       "bind -r h select-pane -L"

@@ -1,26 +1,21 @@
 {
   config,
   lib,
+  lib',
   pkgs,
   ...
 }:
 let
-  inherit (lib) mkOption mkIf mkDefault;
-  inherit (lib.types) bool listOf package;
+  inherit (lib) mkOption types;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   cfg = config.services.desktopManager.cosmic;
 in
 {
   options.services.desktopManager.cosmic = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     installPackages = mkOption rec {
       description = "Useful packages to install along side with cosmic";
-      type = listOf package;
+      type = types.listOf types.package;
       default = [
         # Hardware/System Utilities (Optional)
         pkgs.kdePackages.isoimagewriter # Write hybrid ISOs to USB
@@ -35,7 +30,7 @@ in
 
     excludePackages = mkOption {
       description = "Useful packages to install along side with plasma6";
-      type = listOf package;
+      type = types.listOf types.package;
       default = [ ];
       example = [
         pkgs.cosmic-edit
@@ -43,12 +38,12 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     services.desktopManager.cosmic = { };
 
     services = {
-      displayManager.cosmic-greeter.enable = mkDefault true;
-      system76-scheduler.enable = mkDefault true;
+      displayManager.cosmic-greeter.enable = true;
+      system76-scheduler.enable = true;
     };
 
     environment = {

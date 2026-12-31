@@ -26,6 +26,7 @@ let
     pipe
     types
     ;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   renderFlag =
@@ -66,49 +67,51 @@ let
 in
 {
   options.services.jdownloader2 = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = types.bool;
-      default = false;
-    };
-
     enable = mkEnableOption "JDownloader 2";
 
     user = mkOption {
+      description = "User that runs JDownloader.";
       type = types.str;
       default = "jdownloader";
     };
 
     group = mkOption {
+      description = "Group that runs JDownloader.";
       type = types.str;
       default = "jdownloader";
     };
 
     dataDir = mkOption {
+      description = "Directory holding the JDownloader installation and data.";
       type = types.str;
       default = "/var/lib/jdownloader";
     };
 
     downloadsDir = mkOption {
+      description = "Directory where downloads are saved.";
       type = types.str;
       default = "${cfg.dataDir}/Downloads";
+      defaultText = lib.literalExpression "<dataDir>/Downloads";
     };
 
     openFirewall = mkEnableOption "Whether to open firewall";
 
     xpra = {
       port = mkOption {
+        description = "Port of the Xpra web interface.";
         type = types.port;
         default = 14500;
       };
 
       displayNumber = mkOption {
+        description = "X display number used by Xpra.";
         type = types.int;
         default = 100;
         example = 99;
       };
 
       args = mkOption {
+        description = "Command line flags passed to Xpra.";
         type = types.attrsOf (
           types.nullOr (
             types.oneOf [
@@ -134,10 +137,12 @@ in
           speed = 0;
           webcam = false;
         };
+        defaultText = lib.literalExpression "Xpra options for a local, password-protected HTML5 session";
       };
     };
 
     javaOpts = mkOption {
+      description = "Options passed to the Java virtual machine.";
       type = types.listOf types.str;
       default = [
         "-Xms512m"
@@ -155,13 +160,14 @@ in
       enable = mkEnableOption "Wether to enable downloads file browser";
 
       path = mkOption {
+        description = "URL path of the downloads file browser.";
         type = types.str;
         default = "/navegar";
       };
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     assertions = [
       {
         assertion = cfg.site.reverse-proxy == "caddy";

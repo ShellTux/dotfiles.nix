@@ -13,11 +13,10 @@ let
     ;
   inherit (lib)
     mkIf
-    mkOption
     pipe
     mkDefault
     ;
-  inherit (lib.types) bool;
+  inherit (lib'.flake) mkDefaultRecursiveIf;
   inherit (lib'.flake.networking) mkSiteOptions;
 
   inherit (config.networking) fqdnOrHostName;
@@ -28,12 +27,6 @@ let
 in
 {
   options.services.forgejo = {
-    disableModule = mkOption {
-      description = "Whether to disable this module configuration";
-      type = bool;
-      default = false;
-    };
-
     site = mkSiteOptions {
       subdomain = "forgejo";
       description = "Forgejo is a self-hosted lightweight software forge.";
@@ -41,7 +34,7 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && !cfg.disableModule) {
+  config = mkDefaultRecursiveIf cfg.enable {
     warnings =
       let
         inherit (config.services.openssh.settings) AllowUsers AllowGroups;

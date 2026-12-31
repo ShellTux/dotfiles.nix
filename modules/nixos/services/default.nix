@@ -40,6 +40,7 @@
     ./nextcloud
     ./nginx
     ./node-red
+    ./ntfy-sh
     ./onlyoffice
     ./openssh
     ./paperless

@@ -18,9 +18,21 @@ let
     mkIf
     mkOption
     optionalString
+    pipe
     types
     ;
   inherit (lib'.flake.networking) mkSiteOptions;
+
+  rules."/ocs/v2.php/apps/spreed/api/v3/signaling/" =
+    pipe
+      [
+        942550
+      ]
+      [
+        (map toString)
+        (map (id: "ctl:ruleRemoveById=${id}"))
+        (concatStringsSep ",")
+      ];
 
   fpm = config.services.phpfpm.pools.nextcloud;
   webserver = config.services."${cfg.webserver}";
@@ -150,6 +162,7 @@ in
           previewgenerator
           quota_warning
           richdocuments
+          spreed
           tables
           tasks
           theming_customcss
@@ -200,6 +213,9 @@ in
               SecAction "id:2000005,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=920420"
               SecAction "id:2000006,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=932235"
               SecAction "id:2000007,phase:1,log,pass,ctl:ruleEngine=DetectionOnly,ctl:ruleRemoveById=921150"
+              SecRule REQUEST_URI "@beginsWith /ocs/v2.php/apps/spreed/api/v3/signaling/" "id:2000008,phase:1,pass,log,${
+                rules."/ocs/v2.php/apps/spreed/api/v3/signaling/"
+              }"
 
               Include @coraza.conf-recommended
               Include @crs-setup.conf.example

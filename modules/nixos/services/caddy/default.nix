@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  lib',
   pkgs,
   ...
 }:
@@ -14,7 +13,6 @@ let
     ;
   inherit (lib) flatten pipe toIntBase10;
   inherit (lib.lists) unique;
-  inherit (lib'.flake) mkDefaultRecursiveIf;
 
   caddyPorts = pipe cfg.virtualHosts [
     attrNames
@@ -38,7 +36,7 @@ in
     ./snippets
   ];
 
-  config = mkDefaultRecursiveIf cfg.enable {
+  config = lib.mkIf cfg.enable {
     services.caddy = {
       package = pkgs.caddy.withPlugins {
         plugins = [
